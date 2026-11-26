@@ -8,7 +8,8 @@
    As telas são capturadas do site no ar (`demo`) pelo Edge em modo headless — o caminho dele pode
    vir de EDGE_PATH. Só entram projetos com `brand` e `demo`.
 
-   Rodar quando o site de um projeto mudar ou um projeto novo entrar: `npm run covers`. Depois
+   Rodar quando o site de um projeto mudar ou um projeto novo entrar: `npm run covers`, ou só alguns
+   projetos pelo id: `npm run covers -- 2 7`. Depois
    apontar `cover` e `tile` do projeto em data/projects.ts para os arquivos gerados. */
 
 import { spawnSync } from "node:child_process";
@@ -17,7 +18,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { projects, screens } from "../src/data/projects.ts";
+import { projects, screens, sideProjects, type Project } from "../src/data/projects.ts";
 
 const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
 const EDGE = process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
@@ -36,7 +37,7 @@ function capture(url: string, out: string, size: string, scale: number) {
     /* Um perfil novo por captura: com um perfil em uso — o Edge aberto, ou a instância da captura
        anterior ainda fechando — o comando é repassado a ela e sai sem gravar nada. */
     const profile = `${out}.profile${attempt}`;
-    const args = ["--headless=new", `--user-data-dir=${profile}`, "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=6000", `--force-device-scale-factor=${scale}`, `--window-size=${size}`, `--screenshot=${out}`, url];
+    const args = ["--headless=new", `--user-data-dir=${profile}`, "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion", "--virtual-time-budget=20000", `--force-device-scale-factor=${scale}`, `--window-size=${size}`, `--screenshot=${out}`, url];
     /* No Windows o msedge.exe é só o lançador: sai na hora e quem grava a captura é outro
        processo, segundos depois. Então espera o arquivo aparecer e parar de crescer, até 60 s. */
     spawnSync(EDGE, args, { timeout: 60_000, stdio: "ignore" });
@@ -119,8 +120,10 @@ async function main() {
   mkdirSync(join(PUBLIC, "projects/tile"), { recursive: true });
   mkdirSync(join(PUBLIC, "projects/screen"), { recursive: true });
 
-  for (const project of projects) {
-    if (!project.brand || !project.demo) continue;
+  const only = process.argv.slice(2).map(Number);
+  const all: Pick<Project, "id" | "title" | "demo" | "brand" | "logo">[] = [...projects, ...sideProjects];
+  for (const project of all) {
+    if (!project.brand || !project.demo || (only.length > 0 && !only.includes(project.id))) continue;
     const desktopShot = join(tmp, `${project.id}-d.png`);
     const phoneShot = join(tmp, `${project.id}-m.png`);
     capture(project.demo, desktopShot, "1440,900", 1);
@@ -128,7 +131,7 @@ async function main() {
 
     await cover(project.brand, desktopShot, phoneShot, join(PUBLIC, `projects/cover/p${project.id}.webp`));
     /* as telas cruas, para as molduras em CSS dos destaques da home (site/device-showcase) */
-    const screen = screens(project);
+    const screen = sideProjects.some((side) => side.id === project.id) ? null : screens(project);
     if (screen) {
       await sharp(desktopShot).resize(1200).webp({ quality: 80 }).toFile(join(PUBLIC, screen.desktop));
       await sharp(phoneShot).resize(492).webp({ quality: 80 }).toFile(join(PUBLIC, screen.mobile));

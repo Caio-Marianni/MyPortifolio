@@ -313,6 +313,10 @@ export interface SideProject {
   summary: { pt: string; en: string };
   tags: string[];
   demo: string;
+  /** opcionais, como em `Project`: com `brand`, o `npm run covers` gera a capa que a linha mostra */
+  cover?: string;
+  brand?: string;
+  lighthouse?: LighthouseScores;
 }
 
 export const sideProjects: SideProject[] = [
@@ -325,6 +329,8 @@ export const sideProjects: SideProject[] = [
     },
     tags: ["Next.js 14", "TypeScript", "Framer Motion", "Drizzle ORM", "Vercel Blob"],
     demo: "https://portfolio-ana-carol.vercel.app",
+    cover: "/projects/cover/p2.webp",
+    brand: "#d8cbbb",
   },
 ];
 
