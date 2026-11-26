@@ -1,62 +1,41 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { languageOf, type Language } from "@/data/locale";
+
 /* Cada componente escreve os dois idiomas ali mesmo (`pt ? … : …`): o texto fica ao lado de onde
-   aparece, e nenhuma chave de dicionário sobra órfã quando a página sai. */
-export type Language = "pt" | "en";
+   aparece, e nenhuma chave de dicionário sobra órfã quando a página sai.
+   O idioma vem da URL (/en/… é inglês, ver data/locale.ts), então o servidor já entrega cada página
+   no idioma certo — sem estado, sem localStorage e sem troca no primeiro frame. */
+export type { Language };
 
-interface LanguageContextType {
-  language: Language;
-  toggleLanguage: () => void;
-}
+/* A exceção é a 404: HTML gerado uma vez só, como "/_not-found" (logo, PT), servido em qualquer
+   endereço que não existe. Ela empresta aqui o caminho que valeu no servidor até hidratar, e só
+   então passa o de verdade — ver app/not-found.tsx. */
+const PathnameOverride = createContext<string | null>(null);
+export const PathnameProvider = PathnameOverride.Provider;
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
-const LOCALE = { pt: "pt-BR", en: "en-US" } as const;
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("pt");
-  const [mounted, setMounted] = useState(false);
-
-  /* Nada de segurar a árvore até montar: o provider envolve o site inteiro, então um
-     `return null` aqui deixava todas as páginas sem HTML no servidor — sem LCP e sem
-     conteúdo para o robô que não executa JS. O servidor entrega PT, que é o `lang` do
-     documento e o idioma da maioria; quem tem EN salvo vê a troca no primeiro frame. */
-  useEffect(() => {
-    /* try/catch: localStorage lança com storage bloqueado, e aqui isso derrubaria o site inteiro */
-    try {
-      const saved = localStorage.getItem("language");
-      /* validação em vez de cast: o valor vem do storage, que qualquer um edita */
-      if (saved === "pt" || saved === "en") setLanguage(saved);
-    } catch {}
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    try {
-      localStorage.setItem("language", language);
-    } catch {}
-    document.documentElement.lang = LOCALE[language];
-  }, [language, mounted]);
-
-  /* Sem o memo, `value` é objeto novo a cada render e toda a árvore re-renderiza a cada
-     tecla digitada num formulário. */
-  const value = useMemo<LanguageContextType>(
-    () => ({
-      language,
-      toggleLanguage: () => setLanguage((prev) => (prev === "pt" ? "en" : "pt")),
-    }),
-    [language]
-  );
-
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+/** o caminho que decide o idioma: o da URL, ou o que a 404 emprestou */
+export function useLocalePathname() {
+  const pathname = usePathname();
+  return useContext(PathnameOverride) ?? pathname;
 }
 
 export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within LanguageProvider");
-  }
-  return context;
+  return { language: languageOf(useLocalePathname()) };
+}
+
+const LOCALE = { pt: "pt-BR", en: "en" } as const;
+
+/** Acerta o `lang` do <html> no cliente, inclusive ao trocar de idioma sem recarregar.
+    ponytail: o HTML do servidor sai `pt-BR` também em /en, porque o layout raiz é um só e não sabe
+    a rota sem virar dinâmico. O Google ignora o `lang` (detecta pelo texto e usa o hreflang); se
+    outro buscador pesar isso, a saída é um layout raiz por idioma (route groups). */
+export function HtmlLang() {
+  const { language } = useLanguage();
+  useEffect(() => {
+    document.documentElement.lang = LOCALE[language];
+  }, [language]);
+  return null;
 }

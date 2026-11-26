@@ -1,22 +1,12 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import { ReviewsPage, type ReviewProject } from "@/components/site/reviews-page";
 import { allProjects, projects as mainProjects } from "@/data/projects";
 import { summarize } from "@/data/reviews";
+import { pageMetadata } from "@/data/seo";
 import { getReviews } from "@/services/reviews";
 
-export const metadata: Metadata = {
-  title: "Avaliações",
-  description:
-    "O que os clientes disseram sobre o trabalho: média geral e notas por contexto, desenvolvimento web e thumbnails.",
-  openGraph: {
-    title: "Avaliações | Caio Marianni",
-    description: "O que os clientes disseram sobre o trabalho: média geral e notas por contexto.",
-    url: "https://www.caiomarianni.com.br/reviews",
-  },
-  alternates: {
-    canonical: "https://www.caiomarianni.com.br/reviews",
-  },
-};
+/* em inglês: app/en/reviews/page.tsx */
+export const metadata = pageMetadata("/reviews", "pt");
 
 /* No celular o topo da página é a tarja preta: a barra do navegador emenda com ela, nos dois temas
    (o site fica sempre no claro, e a tarja do claro é --chrome #111111). */

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { LanguageProvider } from "@/contexts/language-context";
+import { HtmlLang } from "@/contexts/language-context";
 import { ReviewsProvider } from "@/contexts/reviews-context";
 import { ThemeProvider } from "@/contexts/theme-context";
+import { pageMetadata, SITE_URL } from "@/data/seo";
 import { getSummary } from "@/services/reviews";
 
 import localFont from "next/font/local";
@@ -49,16 +50,18 @@ const ricko = localFont({
    voltam. Se o PageSpeed acusar fonte sem preload, olhar o SO do build antes deste arquivo. */
 const fontVariables = `${inter.variable} ${makaio.variable} ${ricko.variable}`;
 
-const baseUrl = "https://www.caiomarianni.com.br";
+/* O padrão das páginas que não declaram os seus (painel, convite, relatório): os textos da home.
+   As páginas públicas declaram tudo por `pageMetadata`, com canonical e hreflang próprios — o
+   canonical fica fora daqui, senão toda página sem o seu apontaria para a home. */
+const home = pageMetadata("/", "pt");
 
 export const metadata: Metadata = {
-  metadataBase: new URL(baseUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Caio Marianni | Portfolio",
+    default: "Caio Marianni | Desenvolvedor Full Stack e Designer",
     template: "%s | Caio Marianni",
   },
-  description:
-    "Desenvolvedor fullstack e designer: sites, sistemas e painéis sob medida, e thumbnails para YouTube. Veja os projetos e o que os clientes dizem.",
+  description: home.description,
   keywords: [
     "desenvolvedor fullstack",
     "portfolio",
@@ -70,7 +73,7 @@ export const metadata: Metadata = {
     "design",
     "Caio Marianni",
   ],
-  authors: [{ name: "Caio Marianni", url: baseUrl }],
+  authors: [{ name: "Caio Marianni", url: SITE_URL }],
   creator: "Caio Marianni",
   publisher: "Caio Marianni",
   robots: {
@@ -84,25 +87,8 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    alternateLocale: "en_US",
-    url: baseUrl,
-    siteName: "Caio Marianni Portfolio",
-    title: "Caio Marianni | Portfolio",
-    description: "Desenvolvedor fullstack e designer: sites, sistemas e painéis sob medida, e thumbnails para YouTube.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Caio Marianni | Portfolio",
-    description: "Desenvolvedor fullstack e designer: sites, sistemas e painéis sob medida, e thumbnails para YouTube.",
-  },
-  /* Sem `languages`: o inglês é toggle no cliente, na mesma URL — um hreflang para /en
-     apontava o Google para uma página que não existe. */
-  alternates: {
-    canonical: baseUrl,
-  },
+  openGraph: home.openGraph,
+  twitter: home.twitter,
   category: "technology",
 };
 
@@ -126,31 +112,6 @@ export const viewport: Viewport = {
    React chegar (detalhes em hooks/use-intro.ts). Mora aqui, e não na página, porque um <script> num
    componente de página não roda na navegação interna e o React avisa. */
 const themeScript = `(function(){try{var s=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",s==="dark"||(!s&&window.matchMedia("(prefers-color-scheme: dark)").matches))}catch(e){}try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.dataset.intro="off"}catch(e){}})()`;
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  mainEntity: {
-    "@type": "Person",
-    name: "Caio Marianni",
-    jobTitle: "Desenvolvedor Fullstack e Designer",
-    url: baseUrl,
-    sameAs: [
-      "https://github.com/Caio-Marianni",
-      "https://www.linkedin.com/in/caio-marianni/",
-    ],
-    knowsAbout: [
-      "React",
-      "Next.js",
-      "TypeScript",
-      "JavaScript",
-      "Tailwind CSS",
-      "Web Development",
-      "UI/UX Design",
-      "Thumbnail Design",
-    ],
-  },
-};
 
 /* A média das avaliações entra no cabeçalho de todas as páginas, então é buscada aqui, uma
    vez por revalidação — sem isso cada página viraria um par servidor/cliente só pra ler o
@@ -180,16 +141,13 @@ export default async function RootLayout({
             hash do arquivo no href — escrever <link rel="preload"> aqui duplicaria o download.
             O preconnect para o próprio domínio também saiu: a conexão que serve este HTML já
             está aberta, e o Lighthouse conta preconnect ocioso como aviso. */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        {/* Os dados estruturados (quem é a pessoa, nome do site) moram na home, pt e /en: o
+            Google pede ProfilePage e WebSite só na página principal. */}
       </head>
       <body>
+        <HtmlLang />
         <ThemeProvider>
-          <LanguageProvider>
-            <ReviewsProvider summary={summary}>{children}</ReviewsProvider>
-          </LanguageProvider>
+          <ReviewsProvider summary={summary}>{children}</ReviewsProvider>
         </ThemeProvider>
         <GoogleAnalytics />
       </body>

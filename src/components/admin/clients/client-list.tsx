@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import { ClientLogo } from "@/components/admin/clients/client-logo";
+import { SiteStatus } from "@/components/admin/clients/site-status";
 import { ICON_BUTTON, NUM, TABLE, TABLE_FOOT, TABLE_HEAD } from "@/components/ui/styles";
 import { chargeMessage, initials, siteHost, whatsappLink, type ClientRow } from "@/services/clients";
 import { br, relativeDays, todayInBrazil } from "@/services/dates";
 import { brl } from "@/services/money";
+import { monitorKey, type SiteState } from "@/services/monitor";
 
 /* A lista responde "quem eu preciso cobrar e quando" sem abrir ficha: o próximo vencimento em
    palavras, o mensal e, só quando há, o valor em atraso — linha sem vermelho é linha em dia.
@@ -17,7 +19,7 @@ import { brl } from "@/services/money";
    rodapé — grades separadas — caírem alinhados. */
 const COLUMNS = "md:grid md:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_120px_minmax(0,1fr)_36px] md:items-center md:gap-x-4";
 
-function ClientLine({ client, today }: { client: ClientRow; today: string }) {
+function ClientLine({ client, today, status }: { client: ClientRow; today: string; status: SiteState | undefined }) {
   const late = client.overdueAmount > 0;
   const whatsapp =
     client.whatsapp &&
@@ -35,6 +37,7 @@ function ClientLine({ client, today }: { client: ClientRow; today: string }) {
             {client.name}
           </Link>
           {client.site && <span className="block truncate text-meta text-ink/55">{client.site}</span>}
+          {status && !status.up && <SiteStatus state={status} />}
         </span>
       </span>
 
@@ -90,7 +93,8 @@ function ClientLine({ client, today }: { client: ClientRow; today: string }) {
   );
 }
 
-export function ClientList({ clients }: { clients: ClientRow[] }) {
+/** `statuses`: o que o monitor viu de cada site; na lista só aparece site fora do ar. */
+export function ClientList({ clients, statuses }: { clients: ClientRow[]; statuses: Record<string, SiteState> | null }) {
   const today = todayInBrazil();
 
   return (
@@ -106,7 +110,7 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
       {/* atrasados em cima: a ordem da lista é a ordem de cobrança (services/clients.ts) */}
       <ul className="divide-y divide-ink/10">
         {clients.map((client) => (
-          <ClientLine key={client.id} client={client} today={today} />
+          <ClientLine key={client.id} client={client} today={today} status={client.site ? statuses?.[monitorKey(client.site)] : undefined} />
         ))}
       </ul>
       {/* o total do que está na lista (respeita o filtro), na coluna do mensal */}

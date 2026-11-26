@@ -9,6 +9,7 @@ import { CAROUSEL_ARROW, CONTACT_3D, FOCUS, ON_CHROME_FOCUS, ON_CHROME_LINK, SHE
 import { MarkBackdrop, SheetFooter, Tarja, TarjaSheet, WhatsAppIcon } from "@/components/site/tarja";
 import { useLanguage } from "@/contexts/language-context";
 import { useRating } from "@/contexts/reviews-context";
+import { localePath } from "@/data/locale";
 import { NICHES, thumbLoader, thumbnails, type Thumbnail } from "@/data/thumbnails";
 import { useKeyClick } from "@/hooks/use-key-click";
 import { useWhatsapp } from "@/hooks/use-whatsapp";
@@ -66,7 +67,7 @@ export function ThumbnailsPage() {
           </div>
 
           {rating && (
-            <Link href="/reviews" className={`-my-1 inline-flex items-center gap-1.5 self-start py-1 text-ui text-chrome-ink ${ON_CHROME_LINK}`}>
+            <Link href={localePath("/reviews", language)} className={`-my-1 inline-flex items-center gap-1.5 self-start py-1 text-ui text-chrome-ink ${ON_CHROME_LINK}`}>
               <strong>{rating.value}</strong>
               <Stars count={rating.stars} className="text-accent" />
               <span className="ml-1 text-chrome-ink/70">{pt ? "nas avaliações de thumbnails" : "in thumbnail reviews"}</span>
@@ -115,10 +116,12 @@ export function ThumbnailsPage() {
               <li key={thumb.id} className="animate-rise motion-reduce:animate-none">
                 <button type="button" onClick={() => show(i)} aria-label={pt ? `Ampliar: ${label(thumb)}` : `Enlarge: ${label(thumb)}`} className={`group block w-full ${FOCUS}`}>
                   <span className={`${THUMB_TILE} bg-chrome`}>
+                    {/* o nome do botão é o aria-label acima; o alt é para a busca de imagens — nesta
+                        página quase não há texto, e é por ele que o Google entende as peças */}
                     <Image
                       src={thumb.image}
                       loader={thumbLoader}
-                      alt=""
+                      alt={pt ? `Thumbnail de YouTube: ${label(thumb)}` : `YouTube thumbnail: ${label(thumb)}`}
                       fill
                       sizes="(min-width: 1280px) 30vw, (min-width: 1024px) calc((100vw - 440px) / 2), (min-width: 640px) 50vw, 100vw"
                       priority={i < 3}

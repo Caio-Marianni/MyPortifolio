@@ -14,6 +14,7 @@ import { useCountUp } from "@/hooks/use-count-up";
 import { useKeyClick } from "@/hooks/use-key-click";
 import { TRACKS, TRACK_LABEL, formatMonth, type Review, type ReviewSummary, type Track } from "@/data/reviews";
 import { useLanguage } from "@/contexts/language-context";
+import { localePath } from "@/data/locale";
 
 /* As avaliações no site: a tarja deixa de ser a coluna da pessoa e vira o placar — média geral
    grande, as duas trilhas e o filtro —, e a folha branca fica inteira para o que foi dito.
@@ -48,14 +49,15 @@ function ReviewCard({ review, project, tag }: { review: Review; project?: Review
      Sem capa (projeto secundário), a hachura diagonal da tarja no lugar. */
   const footer = project && review.project !== null && (
     <Link
-      href={`/#p${review.project}`}
+      href={localePath(`/#p${review.project}`, language)}
       className={`group relative flex items-center gap-3 overflow-hidden bg-chrome px-4 py-5 text-chrome-ink ${FOCUS}`}
     >
       {project.cover ? (
         <span className="absolute inset-y-0 right-0 w-[75%] [mask-image:linear-gradient(to_left,black_70%,transparent)]" aria-hidden>
+          {/* bloco aria-hidden (o nome do projeto já está no texto ao lado): o alt é para a busca de imagens */}
           <Image
             src={project.cover}
-            alt=""
+            alt={pt ? `Site ${project.title}` : `${project.title} website`}
             fill
             sizes="(min-width: 768px) 45vw, 112vw"
             /* valor que vem do dado do projeto: não dá para virar classe do Tailwind */
@@ -124,7 +126,7 @@ function StarOnlyRow({ review, project, tag, className = "" }: { review: Review;
         </span>
         <span className="flex min-w-0 items-center gap-x-1.5 text-[11px] text-ink/65">
           {project && review.project !== null ? (
-            <Link href={`/#p${review.project}`} className={`truncate hover:text-accent ${FOCUS}`}>
+            <Link href={localePath(`/#p${review.project}`, language)} className={`truncate hover:text-accent ${FOCUS}`}>
               {project.title} <span aria-hidden>↗</span>
             </Link>
           ) : (

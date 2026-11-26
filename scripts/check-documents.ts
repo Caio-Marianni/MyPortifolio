@@ -17,6 +17,7 @@ const client: Client = {
   email: null,
   address: null,
   site: "rioplus.com.br",
+  monitor: false,
   notes: null,
 };
 

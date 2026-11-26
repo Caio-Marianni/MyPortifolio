@@ -20,6 +20,8 @@ export interface ClientFields {
   email: string | null;
   address: string | null;
   site: string | null;
+  /** checar o site a cada 5 min e avisar quando cair (services/monitor.ts) */
+  monitor: boolean;
   notes: string | null;
 }
 
@@ -110,6 +112,8 @@ export function readClient(form: FormData): { fields: ClientFields } | { error: 
       email: values.email || null,
       address: values.address || null,
       site: values.site || null,
+      /* sem site não há o que checar */
+      monitor: Boolean(values.site) && form.get("monitor") === "on",
       notes: values.notes || null,
     },
   };
@@ -148,15 +152,15 @@ export async function listClients(): Promise<ClientRow[]> {
 
 export async function getClient(id: number): Promise<Client | null> {
   const [row] = (await db()`
-    select id, name, document, whatsapp, email, address, site, notes from clients where id = ${id}
+    select id, name, document, whatsapp, email, address, site, monitor, notes from clients where id = ${id}
   `) as Client[];
   return row ?? null;
 }
 
 export async function createClient(c: ClientFields): Promise<number> {
   const [row] = (await db()`
-    insert into clients (name, document, whatsapp, email, address, site, notes)
-    values (${c.name}, ${c.document}, ${c.whatsapp}, ${c.email}, ${c.address}, ${c.site}, ${c.notes})
+    insert into clients (name, document, whatsapp, email, address, site, monitor, notes)
+    values (${c.name}, ${c.document}, ${c.whatsapp}, ${c.email}, ${c.address}, ${c.site}, ${c.monitor}, ${c.notes})
     returning id
   `) as { id: number }[];
   return row.id;
@@ -166,7 +170,7 @@ export async function updateClient(id: number, c: ClientFields): Promise<void> {
   await db()`
     update clients set
       name = ${c.name}, document = ${c.document}, whatsapp = ${c.whatsapp}, email = ${c.email},
-      address = ${c.address}, site = ${c.site}, notes = ${c.notes}
+      address = ${c.address}, site = ${c.site}, monitor = ${c.monitor}, notes = ${c.notes}
     where id = ${id}
   `;
 }

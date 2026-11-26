@@ -44,6 +44,7 @@ const PHONE_SIZES = "(min-width: 1280px) 140px, (min-width: 1024px) calc((100vw 
 export function DeviceShowcase({
   desktop,
   mobile,
+  alt,
   video,
   videoRef,
   videoVisible,
@@ -51,6 +52,8 @@ export function DeviceShowcase({
 }: {
   desktop: string;
   mobile: string;
+  /** descrição das duas telas; quem chama decide o idioma */
+  alt: { desktop: string; mobile: string };
   video?: string;
   videoRef: RefObject<HTMLVideoElement | null>;
   videoVisible: boolean;
@@ -60,7 +63,7 @@ export function DeviceShowcase({
     /* o respiro embaixo e à direita é onde o celular sai para fora do desktop */
     <div className="relative pb-[6%] pr-[7%]">
       <DesktopFrame>
-        <Image src={desktop} alt="" fill sizes={DESKTOP_SIZES} className="object-cover object-top" />
+        <Image src={desktop} alt={alt.desktop} fill sizes={DESKTOP_SIZES} className="object-cover object-top" />
         {video && (
           <video
             ref={videoRef}
@@ -76,7 +79,7 @@ export function DeviceShowcase({
         )}
       </DesktopFrame>
       <PhoneFrame className="absolute bottom-0 right-0 w-[24%]">
-        <Image src={mobile} alt="" fill sizes={PHONE_SIZES} className="object-cover object-top" />
+        <Image src={mobile} alt={alt.mobile} fill sizes={PHONE_SIZES} className="object-cover object-top" />
       </PhoneFrame>
     </div>
   );

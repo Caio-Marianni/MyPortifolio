@@ -85,6 +85,10 @@ export function ClientForm({ client, erro, cancelHref }: { client?: Client; erro
           maxLength={CLIENT_LIMITS.site}
           onBlur={(event) => setHost(siteHost(event.currentTarget.value))}
         />
+        <label className="flex items-center gap-2.5 text-ui text-ink/75 sm:col-span-2">
+          <input type="checkbox" name="monitor" defaultChecked={client?.monitor ?? false} className="h-4 w-4 accent-accent" />
+          Monitorar o site — aviso no celular quando sair do ar
+        </label>
       </FormCard>
 
       <FormCard icon={ScrollIcon} title="Para o contrato" hint={creating ? "pode completar depois" : undefined}>

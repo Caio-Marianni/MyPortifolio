@@ -44,13 +44,15 @@ const lighthouseDetail = ({ lighthouse: l }: IndexProject) =>
   l ? `Lighthouse — performance ${l.performance}, accessibility ${l.accessibility}, best practices ${l.bestPractices}` : undefined;
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
-function Cover({ src, sizes, className }: { src?: string; sizes: string; className: string }) {
+/** `alt` só onde a capa está fora da árvore de acessibilidade (moldura aria-hidden do destaque): no
+    índice ela fica ao lado do título e repetiria o nome para o leitor de tela */
+function Cover({ src, sizes, className, alt = "" }: { src?: string; sizes: string; className: string; alt?: string }) {
   return (
     <span className={`relative block shrink-0 overflow-hidden bg-chrome ${className}`}>
       {src ? (
         <Image
           src={src}
-          alt=""
+          alt={alt}
           fill
           sizes={sizes}
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
@@ -119,19 +121,30 @@ function Featured({ project, review, language, first }: { project: Project; revi
       {...cardEvents}
       className={`grid scroll-mt-6 gap-6 pt-6 ${first ? "" : SCROLL_RISE} md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,min(calc(50%_-_16px),580px))_minmax(0,1fr)] xl:gap-8`}
     >
-      {/* a moldura também abre o site; fora do Tab porque o "Ver o site" logo abaixo já é o mesmo link */}
+      {/* a moldura também abre o site; fora do Tab porque o "Ver o site" logo abaixo já é o mesmo link.
+          Os alts não chegam ao leitor de tela (aria-hidden): são para a busca de imagens. */}
       <a href={project.demo} target="_blank" rel="noopener noreferrer" className={`group block self-start ${FOCUS}`} tabIndex={-1} aria-hidden>
         {screen ? (
           <DeviceShowcase
             desktop={screen.desktop}
             mobile={screen.mobile}
+            alt={
+              pt
+                ? { desktop: `${project.title}: site no computador`, mobile: `${project.title}: site no celular` }
+                : { desktop: `${project.title}: website on desktop`, mobile: `${project.title}: website on mobile` }
+            }
             video={project.video}
             videoRef={videoRef}
             videoVisible={visible}
             videoEvents={videoEvents}
           />
         ) : (
-          <Cover src={project.cover} sizes="(min-width: 1280px) 580px, (min-width: 768px) 50vw, 100vw" className="aspect-[4/3] w-full" />
+          <Cover
+            src={project.cover}
+            alt={pt ? `Site ${project.title}` : `${project.title} website`}
+            sizes="(min-width: 1280px) 580px, (min-width: 768px) 50vw, 100vw"
+            className="aspect-[4/3] w-full"
+          />
         )}
       </a>
 

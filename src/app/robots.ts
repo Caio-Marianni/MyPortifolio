@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/data/seo";
 
+/* /_next fica liberado de propósito: é de lá que saem o CSS, o JS e as imagens otimizadas
+   (/_next/image). Bloqueado, o Google não montava a página nem indexava as capas. */
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://www.caiomarianni.com.br";
-
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/_next/", "/admin", "/avaliar", "/relatorio"],
+        disallow: ["/api/", "/admin", "/avaliar", "/en/avaliar", "/relatorio"],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

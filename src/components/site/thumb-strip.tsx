@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import { CAROUSEL_ARROW, FOCUS, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
+import { localePath } from "@/data/locale";
 import { thumbLoader, thumbnails } from "@/data/thumbnails";
 import { useScrollStrip } from "@/hooks/use-scroll-strip";
 
@@ -31,6 +32,7 @@ export const THUMB_BAR =
 
 export function ThumbStrip({ language }: { language: "pt" | "en" }) {
   const pt = language === "pt";
+  const gallery = localePath("/thumbnails", language);
   const { ref, atStart, atEnd, onScroll, scroll } = useScrollStrip<HTMLUListElement>();
 
   /* o degradê só do lado onde ainda há peças escondidas */
@@ -65,15 +67,16 @@ export function ThumbStrip({ language }: { language: "pt" | "en" }) {
           {picks.map((thumb) => (
             <li key={thumb.id} className={ITEM}>
               <Link
-                href="/thumbnails"
+                href={gallery}
                 aria-label={pt ? `Thumbnail de ${thumb.tags[thumb.tags.length - 1]} — ver a galeria` : `${thumb.tags[thumb.tags.length - 1]} thumbnail — see the gallery`}
                 className={`group block ${FOCUS}`}
               >
                 <span className={`${THUMB_TILE} bg-chrome`}>
+                  {/* o nome do link é o aria-label acima; o alt é para a busca de imagens */}
                   <Image
                     src={thumb.image}
                     loader={thumbLoader}
-                    alt=""
+                    alt={pt ? `Thumbnail de YouTube: ${thumb.tags.join(" · ")}` : `YouTube thumbnail: ${thumb.tags.join(" · ")}`}
                     fill
                     sizes="(min-width: 1280px) 30vw, (min-width: 640px) 44vw, 72vw"
                     className="object-cover"
@@ -85,7 +88,7 @@ export function ThumbStrip({ language }: { language: "pt" | "en" }) {
           ))}
           {/* a última peça é o convite para o resto: mesma moldura, na tarja preta */}
           <li className={ITEM}>
-            <Link href="/thumbnails" className={`group block ${FOCUS}`}>
+            <Link href={gallery} className={`group block ${FOCUS}`}>
               <span className={`${THUMB_TILE} flex-col items-center justify-center gap-2 bg-chrome text-chrome-ink`}>
                 <PlusIcon className="h-9 w-9 text-accent transition-transform duration-300 group-hover:rotate-90 motion-reduce:transition-none" aria-hidden weight="bold" />
                 <span className="text-ui font-bold">{pt ? "Ver mais" : "See more"}</span>
@@ -116,7 +119,7 @@ export function ThumbStrip({ language }: { language: "pt" | "en" }) {
         </button>
       </div>
 
-      <Link href="/thumbnails" className={`mt-2 self-start py-1 text-ui font-semibold hover:text-accent ${FOCUS}`}>
+      <Link href={gallery} className={`mt-2 self-start py-1 text-ui font-semibold hover:text-accent ${FOCUS}`}>
         {pt ? "Ver a galeria →" : "See the gallery →"}
       </Link>
     </section>

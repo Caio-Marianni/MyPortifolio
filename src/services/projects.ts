@@ -1,6 +1,6 @@
 /* caminho relativo com extensão: o `npm run check` roda isto no node puro */
 import { TODAY, db, isForeignKeyError } from "./db.ts";
-import { relativeDays } from "./dates.ts";
+import { relativeDays, todayInBrazil } from "./dates.ts";
 import { field, oneOf, optionalDate, tooLong } from "./form-input.ts";
 import { parseMoney } from "./money.ts";
 
@@ -84,8 +84,9 @@ export async function getProject(id: number): Promise<Project | null> {
 /** Devolve o id do projeto novo: a ficha rola até ele. */
 export async function createProject(clientId: number, p: ProjectFields): Promise<number> {
   const [row] = (await db()`
-    insert into projects (client_id, title, scope, total, deadline, status, notes)
-    values (${clientId}, ${p.title}, ${p.scope}, ${p.total}, ${p.deadline}, ${p.status}, ${p.notes})
+    insert into projects (client_id, title, scope, total, deadline, status, notes, delivered_on)
+    values (${clientId}, ${p.title}, ${p.scope}, ${p.total}, ${p.deadline}, ${p.status}, ${p.notes},
+            ${p.status === "delivered" ? todayInBrazil() : null})
     returning id
   `) as { id: number }[];
   return row.id;
@@ -114,14 +115,21 @@ export async function advanceProject(id: number): Promise<void> {
   const sql = db();
   const [row] = (await sql`select status from projects where id = ${id}`) as { status: ProjectStatus }[];
   const next = row ? nextProjectStatus(row.status) : null;
-  if (next) await sql`update projects set status = ${next} where id = ${id} and status = ${row.status}`;
+  if (next) {
+    await sql`
+      update projects set status = ${next}, delivered_on = ${next === "delivered" ? todayInBrazil() : null}
+      where id = ${id} and status = ${row.status}
+    `;
+  }
 }
 
 export async function updateProject(id: number, p: ProjectFields): Promise<void> {
   await db()`
     update projects set
       title = ${p.title}, scope = ${p.scope}, total = ${p.total}, deadline = ${p.deadline},
-      status = ${p.status}, notes = ${p.notes}
+      status = ${p.status}, notes = ${p.notes},
+      /* o dia da entrega (placar): fica o primeiro enquanto continuar entregue; sai se voltar atrás */
+      delivered_on = case when ${p.status === "delivered"} then coalesce(delivered_on, ${todayInBrazil()}::date) end
     where id = ${id}
   `;
 }

@@ -9,6 +9,7 @@ import { LangSwitch } from "@/components/ui/switches";
 import { CONTACT_3D, CV_3D, DARK_3D, FOCUS, ON_CHROME_FOCUS } from "@/components/ui/styles";
 import { TarjaRelief } from "@/components/ui/tarja-relief";
 import { useLanguage } from "@/contexts/language-context";
+import { localePath } from "@/data/locale";
 import { skipIntro } from "@/hooks/use-intro";
 import { usePointerShift } from "@/hooks/use-pointer-shift";
 import { useWhatsapp } from "@/hooks/use-whatsapp";
@@ -95,7 +96,7 @@ export function Tarja({ backdrop, homeHref, noContact, children }: { backdrop?: 
 
         <div className="flex items-center justify-between text-meta">
           {homeHref ? (
-            <Link href={homeHref} onClick={skipIntro} aria-label={pt ? "Início" : "Home"} className={`h-8 w-8 ${ON_CHROME_FOCUS}`}>
+            <Link href={localePath(homeHref, language)} onClick={skipIntro} aria-label={pt ? "Início" : "Home"} className={`h-8 w-8 ${ON_CHROME_FOCUS}`}>
               <LogoMark />
             </Link>
           ) : (
@@ -143,7 +144,7 @@ export function Tarja({ backdrop, homeHref, noContact, children }: { backdrop?: 
             </nav>
             <span className="text-center font-mono text-meta tracking-[0.06em] text-chrome-ink/55 sm:text-left lg:text-center">
               {pt ? "Brasil-GO · desde 2022" : "Brazil-GO · since 2022"} ·{" "}
-              <Link href="/privacidade" className={`underline-offset-2 hover:text-chrome-ink hover:underline ${ON_CHROME_FOCUS}`}>
+              <Link href={localePath("/privacidade", language)} className={`underline-offset-2 hover:text-chrome-ink hover:underline ${ON_CHROME_FOCUS}`}>
                 {pt ? "Privacidade" : "Privacy"}
               </Link>
             </span>
@@ -219,7 +220,7 @@ export function TarjaSheet({ children, footer, noContact }: { children: ReactNod
             <a
               href={`/cv/caio-marianni-${language}.pdf`}
               download
-              aria-label={language === "pt" ? "Baixar CV" : "DownloadSimpleIcon CV"}
+              aria-label={language === "pt" ? "Baixar CV" : "Download CV"}
               title="CV"
               className={`${DARK_3D} ${FOCUS} w-[52px] shrink-0 !px-0`}
             >

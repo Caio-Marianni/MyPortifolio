@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/services/admin-session";
 import { createClient, deleteClient, readClient, updateClient } from "@/services/clients";
+import { refreshMonitorList } from "@/services/monitor-store";
 import { readId } from "@/services/form-input";
 
 const PAGE = "/admin/clientes";
@@ -21,6 +22,7 @@ export async function saveClient(formData: FormData) {
 
   const target = id ?? (await createClient(read.fields));
   if (id) await updateClient(id, read.fields);
+  await refreshMonitorList();
 
   revalidatePath("/admin", "layout");
   redirect(`${PAGE}/${id ?? target}?ok=salvo`);

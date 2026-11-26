@@ -37,7 +37,7 @@ assert.deepEqual(reminderLines(calm, "2026-11-10"), []);
 const busy: Overview = {
   ...calm,
   overdue: [due("2026-11-01"), due("2026-11-05")],
-  upcoming: [due("2026-11-10"), due("2026-11-14")],
+  upcoming: [due("2026-11-10"), due("2026-11-13"), due("2026-11-14")],
   lateProjects: [{ id: 1, clientId: 1, clientName: "Cliente", title: "Site", deadline: "2026-11-01" }],
   pendingReports: 2,
   pendingReviews: 1,
@@ -45,6 +45,7 @@ const busy: Overview = {
 assert.deepEqual(reminderLines(busy, "2026-11-10"), [
   "2 cobranças em atraso",
   "1 vencimento hoje",
+  "1 vencimento em 3 dias",
   "1 projeto com prazo estourado",
   "Relatórios de outubro de 2026 por enviar: 2",
   "1 avaliação para moderar",
@@ -52,6 +53,9 @@ assert.deepEqual(reminderLines(busy, "2026-11-10"), [
 
 // antes do dia 3 os números do GA4 não fecharam: relatório ainda não é pendência
 assert.ok(!reminderLines(busy, "2026-11-02").some((line) => line.startsWith("Relatórios")));
+
+// o aviso antecipado vira o mês sem erro de conta
+assert.ok(reminderLines({ ...calm, upcoming: [due("2026-12-02")] }, "2026-11-29").includes("1 vencimento em 3 dias"));
 
 // dia 1: o lembrete do backup sai mesmo com tudo em dia
 assert.deepEqual(reminderLines(calm, "2026-12-01"), ["Começo do mês: rode npm run backup"]);

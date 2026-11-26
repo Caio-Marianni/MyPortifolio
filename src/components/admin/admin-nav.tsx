@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, QrCodeIcon, SignOutIcon, SquaresFourIcon, StarIcon, UsersIcon } from "@phosphor-icons/react/ssr";
+import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, QrCodeIcon, SignOutIcon, SquaresFourIcon, StarIcon, TrophyIcon, UsersIcon } from "@phosphor-icons/react/ssr";
 import { LogoMark, RATING_FONT } from "@/components/ui/brand-marks";
 import { ON_CHROME_FOCUS } from "@/components/ui/styles";
 import { ThemeSwitch } from "@/components/ui/switches";
@@ -21,6 +21,7 @@ const LINKS = [
   { href: "/admin/clientes", label: "Clientes", icon: UsersIcon },
   { href: "/admin/documentos", label: "Documentos", icon: FileTextIcon },
   { href: "/admin/relatorios", label: "Relatórios", icon: ChartBarIcon },
+  { href: "/admin/placar", label: "Placar", icon: TrophyIcon },
 ];
 
 /* As ferramentas do portfólio, não do negócio de web: no desktop descem pro pé do trilho, junto
@@ -60,7 +61,7 @@ const TAB =
 /* Onde a aba para: item de 48px + 8px de vão = 56px por degrau. Classes inteiras porque o
    Tailwind lê o código-fonte.
    ponytail: uma posição por item de cada grupo — tela nova no menu pede um degrau novo aqui. */
-const TAB_AT = ["translate-y-0", "translate-y-[56px]", "translate-y-[112px]", "translate-y-[168px]"];
+const TAB_AT = ["translate-y-0", "translate-y-[56px]", "translate-y-[112px]", "translate-y-[168px]", "translate-y-[224px]"];
 /* as do pé contam de baixo pra cima: o último item encosta no fim do menu */
 const TAB_FROM_BOTTOM = ["translate-y-0", "-translate-y-[56px]"];
 

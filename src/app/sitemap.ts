@@ -1,33 +1,16 @@
 import type { MetadataRoute } from "next";
+import { PAGE_PATHS, pageUrl } from "@/data/seo";
 
+/* Cada página nos dois idiomas, e cada entrada lista a outra versão (hreflang no sitemap, além do
+   que já vai no <head>). Sem `priority`/`changeFrequency`: o Google ignora os dois. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://www.caiomarianni.com.br";
   const lastModified = new Date();
 
-  return [
-    {
-      url: baseUrl,
+  return PAGE_PATHS.flatMap((path) =>
+    (["pt", "en"] as const).map((language) => ({
+      url: pageUrl(path, language),
       lastModified,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/thumbnails`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/reviews`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/privacidade`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-  ];
+      alternates: { languages: { "pt-BR": pageUrl(path, "pt"), en: pageUrl(path, "en") } },
+    })),
+  );
 }

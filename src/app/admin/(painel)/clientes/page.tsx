@@ -12,6 +12,7 @@ import { BUTTON_ADD } from "@/components/ui/styles";
 import { requireAdmin } from "@/services/admin-session";
 import { CLIENT_VIEWS, CLIENT_VIEW_LABEL, clientListHref, inView, listClients, type ClientView } from "@/services/clients";
 import { oneOf } from "@/services/form-input";
+import { siteStatuses } from "@/services/monitor-store";
 
 /* Lista de clientes. A conta de cada um — planos, projetos, pagamentos — fica na ficha
    (/admin/clientes/[id]); aqui só o que dá pra decidir de relance, com os atrasados em cima. */
@@ -34,10 +35,13 @@ export default async function ClientesPage(props: Params) {
   const searchParams = await props.searchParams;
 
   /* Sem as tabelas (sql/migrations), a página avisa em vez de cair no error.tsx */
-  const clients = await listClients().catch((error: unknown) => {
-    console.error("[admin] falha ao ler clientes:", error);
-    return null;
-  });
+  const [clients, statuses] = await Promise.all([
+    listClients().catch((error: unknown) => {
+      console.error("[admin] falha ao ler clientes:", error);
+      return null;
+    }),
+    siteStatuses(),
+  ]);
   const all = clients ?? [];
   const view: ClientView = oneOf(searchParams.ver ?? "", CLIENT_VIEWS) ?? "ativos";
   const list = all.filter((client) => inView(client, view));
@@ -101,7 +105,7 @@ export default async function ClientesPage(props: Params) {
 
       {all.length > 0 && list.length === 0 && <p className="text-ui text-ink/60">{EMPTY_VIEW[view]}</p>}
 
-      {list.length > 0 && <ClientList clients={list} />}
+      {list.length > 0 && <ClientList clients={list} statuses={statuses} />}
 
       <ActionNotice ok={searchParams.ok} closeHref={here} />
       <RememberView view={view} />

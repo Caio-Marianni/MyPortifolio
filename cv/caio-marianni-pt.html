@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Fonte do public/cv/caio-marianni-pt.pdf. Para gerar o PDF de novo (na raiz do projeto):
+     "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --no-pdf-header-footer --print-to-pdf="public\cv\caio-marianni-pt.pdf" "cv\caio-marianni-pt.html" -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caio Marianni — Currículo</title>
+<style>
+  @page { size: Letter; margin: 1in 1.25in; }
+  /* sem ccmp/mark a Cambria usa os acentos prontos: com eles, o texto do PDF sai "produçã o" para quem lê (ATS) */
+  body { margin: 0; font: 11pt/1.35 Cambria, Georgia, serif; font-feature-settings: "ccmp" 0, "mark" 0, "mkmk" 0; color: #000; }
+  a { color: #0563c1; text-decoration: none; }
+  p { margin: 0; }
+  h1 { margin: 0; font-size: 22pt; font-weight: normal; line-height: 1.2; }
+  h2 { margin: 26pt 0 4pt; font: bold 14pt/1.2 Calibri, Arial, sans-serif; color: #4f81bd; break-after: avoid; }
+  .body { margin-left: 0.25in; }
+  .justify { text-align: justify; }
+  ul { margin: 0; padding-left: 0.25in; }
+  .project { margin-top: 18pt; }
+  .project:first-child { margin-top: 6pt; }
+  .project p { break-inside: avoid; }
+  .project > li > p:first-child { break-after: avoid; }
+  .project > li > p + p { margin-top: 10pt; }
+  .langs { break-inside: avoid; }
+  .langs li + li { margin-top: 2pt; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Caio Marianni</h1>
+    <p>Desenvolvedor Full Stack</p>
+    <p><a href="https://wa.me/5562981160081">+55 62 98116-0081</a> | caiomarianni@gmail.com</p>
+    <p>
+      <a href="https://www.caiomarianni.com.br/">site pessoal</a> |
+      <a href="https://github.com/Caio-Marianni">GitHub</a> |
+      <a href="https://www.linkedin.com/in/caio-marianni/">LinkedIn</a>
+    </p>
+  </header>
+
+  <h2>Resumo</h2>
+  <p class="body justify">
+    Desenvolvedor Full Stack e designer, com ênfase em front-end. Tenho 5 anos de experiência em projetos diversos,
+    de landing pages a sistemas ERP para empresas. Meu foco é resolver o problema da melhor forma possível, atendendo
+    ao cliente e às necessidades do mercado.
+  </p>
+
+  <h2>Tecnologias &amp; Ferramentas</h2>
+  <div class="body">
+    <p><b>Programação:</b> VS Code, Docker e SQL.</p>
+    <p><b>Design:</b> Photoshop, Illustrator.</p>
+    <p><b>Frontend:</b> React, Next.js, TypeScript, Vue.js, Redux, Tailwind, CSS.</p>
+    <p><b>Backend:</b> Node.js, Express, Nest, Prisma, PostgreSQL, MySQL.</p>
+  </div>
+
+  <h2>Formação</h2>
+  <p class="body">Bacharelado em Ciência da Computação | PUC-GO | 2026</p>
+
+  <h2>Experiências / Projetos</h2>
+  <div>
+    <ul class="project">
+      <li>
+        <p><b>Los Drinks (2025) – <a href="https://caionogueira.vercel.app/">link</a></b></p>
+        <p><b>- Tipo:</b> programador de um site-cardápio e CRM.</p>
+        <p class="justify"><b>- Contexto:</b> o cliente não tinha como mostrar e divulgar os drinks que criava.</p>
+        <p class="justify"><b>- Resultado:</b> nota 100 no PageSpeed e landing page para exibir os drinks criados e as
+          avaliações, além de um painel administrativo para cadastrar drinks e suas características.</p>
+        <p><b>- Tecnologias:</b> Node, TypeScript, React, Next.js, Tailwind, Prisma, SQL.</p>
+      </li>
+    </ul>
+
+    <ul class="project">
+      <li>
+        <p><b>Gopack Embalagens (01/2025 – atual) – <a href="https://gopack.com.br/">link</a></b></p>
+        <p><b>- Tipo:</b> programador da empresa (criação do site institucional e do ERP, além de suporte técnico).</p>
+        <p class="justify"><b>- Contexto:</b> site e sistema extremamente datados e com péssima usabilidade, o que
+          deixava os processos bem mais lentos e complicados.</p>
+        <p class="justify"><b>- Resultado:</b> nota 100 no PageSpeed e página institucional com contato, história da
+          empresa, produtos etc. ERP para gestão de inventário, linha de produção e automação de processos. Dashboard
+          para acompanhar o desempenho interno da empresa. Acesso de todos os funcionários ao sistema, com níveis de
+          segurança/acesso. Além disso, foi criado um servidor interno para a empresa.</p>
+        <p><b>- Tecnologias:</b> Node, React, Next.js, Docker, Caddy, Tailwind, Redux, TypeScript, JavaScript, Prisma,
+          PostgreSQL.</p>
+      </li>
+    </ul>
+
+    <ul class="project">
+      <li>
+        <p><b>Ana Carolina (2025) – <a href="https://portfolio-ana-carol.vercel.app/">link</a></b></p>
+        <p><b>- Tipo:</b> programador de uma landing page e CRM.</p>
+        <p class="justify"><b>- Contexto:</b> a cliente não tinha como mostrar e divulgar seus trabalhos e as marcas
+          atendidas e, consequentemente, conseguir novos clientes.</p>
+        <p class="justify"><b>- Resultado:</b> nota 100 no PageSpeed e landing page para mostrar trabalhos realizados,
+          avaliações e empresas atendidas, além de um painel administrativo para cadastrar trabalhos, histórico e
+          depoimentos.</p>
+        <p><b>- Tecnologias:</b> Node, TypeScript, React, Next.js, Tailwind.</p>
+      </li>
+    </ul>
+
+    <ul class="project">
+      <li>
+        <p><b>TCC – Schoolink (07/2024 – 06/2025) – <a href="https://repositorio.pucgoias.edu.br/jspui/bitstream/123456789/10960/1/TCC%20CAIO%20MARIANNI_V3%20%281%29.pdf">link</a></b></p>
+        <p><b>- Tipo:</b> programador de um sistema de gestão escolar.</p>
+        <p class="justify"><b>- Contexto:</b> insatisfação com os sistemas escolares, confusos e ineficientes, em que é
+          fácil se perder e difícil acompanhar o desempenho dos alunos/filhos.</p>
+        <p class="justify"><b>- Resultado:</b> criação de um dashboard e de um site acessíveis a todos os usuários
+          (alunos, professores, pais, coordenadores etc.), formando um ambiente escolar para acompanhar desempenho,
+          documentos etc., com divisão de papéis e funções.</p>
+        <p><b>- Tecnologias:</b> React, Next.js, Tailwind, Redux, PostgreSQL, Prisma, Nest, Express.</p>
+      </li>
+    </ul>
+  </div>
+
+  <h2>Idiomas e Soft Skills</h2>
+  <ul class="langs">
+    <li><b>Idiomas:</b> português (nativo), inglês (avançado).</li>
+    <li><b>Soft Skills:</b> resolução de problemas, raciocínio lógico, comunicação, trabalho em equipe e paciência.</li>
+  </ul>
+</body>
+</html>

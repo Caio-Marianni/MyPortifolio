@@ -7,6 +7,7 @@ import { UsersIcon } from "@phosphor-icons/react/ssr";
 import { BrandedMark, Stars } from "@/components/ui/brand-marks";
 import { useLanguage } from "@/contexts/language-context";
 import { useHappyClients, useRating } from "@/contexts/reviews-context";
+import { localePath } from "@/data/locale";
 import { useCountUp } from "@/hooks/use-count-up";
 import { useIntro } from "@/hooks/use-intro";
 import { usePointerShift } from "@/hooks/use-pointer-shift";
@@ -49,9 +50,10 @@ function Portrait() {
         fica a ~350px da borda direita, e a marca centra ali. O degradê da camiseta sobe mais: com a
         tarja larga o corte reto da foto aparecia inteiro. */}
       <div className="absolute left-[5%] top-10 aspect-[5/4] w-[125%] sm:left-auto sm:right-0 sm:w-[600px] lg:left-[5%] lg:right-auto lg:w-[125%] [mask-image:linear-gradient(to_bottom,black_90%,transparent)] sm:[mask-image:linear-gradient(to_bottom,black_65%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
+        {/* o retrato está num bloco aria-hidden (é fundo da tarja): o alt é para a busca de imagens */}
         <Image
           src="/caio-portrait.webp"
-          alt=""
+          alt="Caio Marianni"
           fill
           loading="eager"
           fetchPriority="high"
@@ -94,7 +96,7 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           {rating && (
             /* as estrelas enchem junto com a contagem, empurradas pelo mesmo atraso da intro */
             <p className="mt-4 text-ui [--reveal-offset:950ms] [[data-intro=off]_&]:[--reveal-offset:0ms]">
-              <Link href="/reviews" className={`-my-1 inline-flex items-center gap-1.5 py-1 text-chrome-ink ${ON_CHROME_LINK}`}>
+              <Link href={localePath("/reviews", language)} className={`-my-1 inline-flex items-center gap-1.5 py-1 text-chrome-ink ${ON_CHROME_LINK}`}>
                 {/* Caixa de largura fixa: contando de 0.0 a 5.0 o número não empurra estrelas e clientes.
                     `tabular-nums` não resolve, a Inter carregada ignora o recurso; o valor mais largo
                     ("0.4") mede 1,66em, daí o piso de 1,7em. */}

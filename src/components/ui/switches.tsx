@@ -1,19 +1,35 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react/ssr";
-import { useLanguage } from "@/contexts/language-context";
+import { useLanguage, useLocalePathname } from "@/contexts/language-context";
 import { useTheme } from "@/contexts/theme-context";
+import { languageOf, otherLanguagePath } from "@/data/locale";
 
 /** PT / EN: rótulos fixos, só a opacidade muda. Tamanho em `em` — herda de quem envolve.
-    Um botão só, não dois: clicar em qualquer ponto intercala os dois idiomas. O nome acessível
-    vai no idioma de destino, então diz o que o clique faz sem precisar de chave de tradução. */
+    Um link só, não dois: clicar em qualquer ponto leva à mesma página no outro idioma. É link (e
+    não botão) para o Google achar a versão em inglês por ele. `scroll={false}`: a página é a mesma,
+    então quem troca o idioma no meio dela continua onde estava. O nome acessível vai no idioma de
+    destino, então diz o que o clique faz sem precisar de chave de tradução. */
 export function LangSwitch() {
-  const { language, toggleLanguage } = useLanguage();
+  const pathname = useLocalePathname();
+  const router = useRouter();
+  const language = languageOf(pathname);
+  const href = otherLanguagePath(pathname);
 
   return (
-    <button
-      type="button"
-      onClick={toggleLanguage}
+    <Link
+      href={href}
+      hrefLang={language === "pt" ? "en" : "pt-BR"}
+      scroll={false}
+      /* a query vai junto na mão (o convite de avaliação vive nela): `useSearchParams` tiraria as
+         páginas estáticas do HTML pronto */
+      onClick={(event) => {
+        if (!window.location.search) return;
+        event.preventDefault();
+        router.push(href + window.location.search, { scroll: false });
+      }}
       aria-label={language === "pt" ? "PT / EN: switch to English" : "PT / EN: mudar para português"}
       className="group -m-2 flex items-center gap-[0.5em] p-2 font-bold focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current"
     >
@@ -23,7 +39,7 @@ export function LangSwitch() {
           <span className={`transition-opacity ${language === code ?"opacity-100" : "opacity-40 group-hover:opacity-70"}`}>{code.toUpperCase()}</span>
         </span>
       ))}
-    </button>
+    </Link>
   );
 }
 

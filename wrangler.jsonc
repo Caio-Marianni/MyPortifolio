@@ -5,8 +5,9 @@
   "name": "myportifolio",
   /* o worker do OpenNext embrulhado com o cron do lembrete (custom-worker.ts) */
   "main": "custom-worker.ts",
-  /* lembrete no celular todo dia às 9h de Brasília (12h UTC); desligado sem o secret NTFY_TOPIC */
-  "triggers": { "crons": ["0 12 * * *"] },
+  /* lembrete no celular todo dia às 9h de Brasília (12h UTC) e monitor dos sites a cada 5 min;
+     os dois desligados sem o secret NTFY_TOPIC. Mudou aqui, muda ROUTES em custom-worker.ts. */
+  "triggers": { "crons": ["0 12 * * *", "*/5 * * * *"] },
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
@@ -15,7 +16,9 @@
   /* um namespace só pros dois caches (open-next.config.ts): as chaves não se cruzam */
   "kv_namespaces": [
     { "binding": "NEXT_INC_CACHE_KV", "id": "6e4d96ccae6c4f679257121f83887c4a" },
-    { "binding": "NEXT_TAG_CACHE_KV", "id": "6e4d96ccae6c4f679257121f83887c4a" }
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "6e4d96ccae6c4f679257121f83887c4a" },
+    /* o estado do monitor dos sites (services/monitor-store.ts), na chave "monitor" do mesmo namespace */
+    { "binding": "MONITOR_KV", "id": "6e4d96ccae6c4f679257121f83887c4a" }
   ],
   "observability": { "enabled": true }
 }

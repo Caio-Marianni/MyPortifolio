@@ -8,6 +8,7 @@ import { ActionNotice } from "@/components/admin/action-notice";
 import { AccountSection } from "@/components/admin/clients/account-section";
 import { ClientLogo } from "@/components/admin/clients/client-logo";
 import { ClientModals } from "@/components/admin/clients/client-modals";
+import { SiteStatus } from "@/components/admin/clients/site-status";
 import { PaymentHistory } from "@/components/admin/clients/payment-history";
 import { PlanSection } from "@/components/admin/clients/plan-section";
 import { ProjectSection } from "@/components/admin/clients/project-section";
@@ -37,6 +38,8 @@ import {
 } from "@/services/clients";
 import { br, relativeDays, todayInBrazil } from "@/services/dates";
 import { listDocuments, listTemplates } from "@/services/documents";
+import { monitorKey } from "@/services/monitor";
+import { siteStatuses } from "@/services/monitor-store";
 import { oneOf, readId } from "@/services/form-input";
 import { brl } from "@/services/money";
 import { clientMoney, listClientPayments, type ClientMoney } from "@/services/payments";
@@ -103,7 +106,7 @@ export default async function ClientePage(props: Params) {
 
   const today = todayInBrazil();
   const month = reportMonth(today);
-  const [client, plans, projects, payments, accounts, documents, templates, reports] = await Promise.all([
+  const [client, plans, projects, payments, accounts, documents, templates, reports, statuses] = await Promise.all([
     getClient(id),
     listPlans(id),
     listProjects(id),
@@ -112,6 +115,7 @@ export default async function ClientePage(props: Params) {
     listDocuments(id),
     listTemplates(),
     listQueue(month, id),
+    siteStatuses(),
   ]);
   if (!client) notFound();
 
@@ -155,9 +159,12 @@ export default async function ClientePage(props: Params) {
         title={client.name}
         subtitle={
           client.site && (
-            <a href={siteHref(client.site)} target="_blank" rel="noopener noreferrer" className={`rounded underline-offset-4 hover:text-ink hover:underline ${FOCUS}`}>
-              {client.site}
-            </a>
+            <span className="inline-flex items-center gap-x-3">
+              <a href={siteHref(client.site)} target="_blank" rel="noopener noreferrer" className={`rounded underline-offset-4 hover:text-ink hover:underline ${FOCUS}`}>
+                {client.site}
+              </a>
+              <SiteStatus state={statuses?.[monitorKey(client.site)]} />
+            </span>
           )
         }
         description={headline(money, today, hasContract)}

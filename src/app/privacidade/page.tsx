@@ -1,11 +1,9 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import { PrivacyPage } from "@/components/site/privacy-page";
+import { pageMetadata } from "@/data/seo";
 
-export const metadata: Metadata = {
-  title: "Política de privacidade",
-  description: "Quais dados o site coleta, para quê, e como pedir acesso ou exclusão.",
-  alternates: { canonical: "https://www.caiomarianni.com.br/privacidade" },
-};
+/* em inglês: app/en/privacidade/page.tsx */
+export const metadata = pageMetadata("/privacidade", "pt");
 
 export const viewport: Viewport = { themeColor: "#111111" };
 

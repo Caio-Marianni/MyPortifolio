@@ -51,6 +51,11 @@ assert.equal(ok.fields.name, "Rio Plus");
 assert.equal(ok.fields.document, "123.456.789-01");
 assert.equal(ok.fields.whatsapp, "5562999998888");
 assert.equal(ok.fields.site, null, "campo vazio vira null, não string vazia");
+// monitor: só com site — a caixa marcada sem site não liga nada
+const watched = readClient(form({ name: "Loja", site: "loja.com.br", monitor: "on" }));
+assert.ok("fields" in watched && watched.fields.monitor);
+const noSite = readClient(form({ name: "Loja", monitor: "on" }));
+assert.ok("fields" in noSite && !noSite.fields.monitor);
 
 assert.ok("error" in readClient(form({ name: "" })), "nome vazio");
 assert.ok("error" in readClient(form({ name: "Loja", document: "123" })), "documento torto");
