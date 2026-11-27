@@ -234,6 +234,7 @@ export const projects: Project[] = [
     tile: "/projects/tile/p7.webp",
     brand: "#0c120e",
     demo: "https://metodousd.com.br",
+    lighthouse: { performance: 100, accessibility: 100, bestPractices: 100 },
   },
   {
     id: 8,
@@ -313,9 +314,12 @@ export interface SideProject {
   summary: { pt: string; en: string };
   tags: string[];
   demo: string;
-  /** opcionais, como em `Project`: com `brand`, o `npm run covers` gera a capa que a linha mostra */
+  /** opcionais, como em `Project`: com `brand`, o `npm run covers` gera a capa; com `logo` também o
+      tile, que a linha mostra no lugar da capa */
   cover?: string;
   brand?: string;
+  logo?: string;
+  tile?: string;
   lighthouse?: LighthouseScores;
 }
 
@@ -329,8 +333,11 @@ export const sideProjects: SideProject[] = [
     },
     tags: ["Next.js 14", "TypeScript", "Framer Motion", "Drizzle ORM", "Vercel Blob"],
     demo: "https://portfolio-ana-carol.vercel.app",
+    logo: "/projects/icon/ana-carolina.svg",
     cover: "/projects/cover/p2.webp",
-    brand: "#d8cbbb",
+    tile: "/projects/tile/p2.webp",
+    /* o onyx do site dela, onde a wordmark bone aparece */
+    brand: "#0a0d0c",
   },
 ];
 
