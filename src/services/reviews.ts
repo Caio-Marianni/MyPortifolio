@@ -23,19 +23,23 @@ async function listApproved(): Promise<Review[]> {
   `)) as Review[];
 }
 
-/** Nunca lança: a nota é peça do cabeçalho de todas as páginas, e banco fora do ar não pode
-    derrubar o site inteiro — sem avaliação, faixa e rail simplesmente não mostram nota. */
+/** Lança se o banco falhar, de propósito: home e /reviews são páginas em cache (ISR) e uma lista
+    vazia por erro ficava gravada como página válida por um dia inteiro — foi o que tirou as
+    avaliações do ar em 26/11 (um deploy foi buildado sem ler o banco). Lançando, o build quebra
+    em vez de publicar a página vazia, e na revalidação o Next mantém a versão anterior. */
 export async function getReviews(): Promise<Review[]> {
-  try {
-    return await listApproved();
-  } catch (error) {
-    console.error("[reviews] falha ao ler avaliações:", error);
-    return [];
-  }
+  return listApproved();
 }
 
+/** Nunca lança: a nota é peça do cabeçalho de todas as páginas, e banco fora do ar não pode
+    derrubar o site inteiro — sem avaliação, faixa e rail simplesmente não mostram nota. */
 export async function getSummary(): Promise<ReviewSummary> {
-  return summarize(await getReviews());
+  try {
+    return summarize(await listApproved());
+  } catch (error) {
+    console.error("[reviews] falha ao ler avaliações:", error);
+    return summarize([]);
+  }
 }
 
 /** Painel: tudo, com as pendentes em cima. A data já vem formatada do banco, que é mais barato
