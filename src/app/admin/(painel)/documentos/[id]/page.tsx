@@ -120,7 +120,7 @@ function Status({ doc }: { doc: Document }) {
       {/* Enviado: assinar é o próximo passo, então o formulário já vem aberto. No rascunho fica
           fechado — é o atalho do contrato assinado em papel. */}
       {doc.status !== "signed" && (
-        <details open={doc.status === "sent"} className="group border-t border-ink/10 pt-4">
+        <details open={doc.status === "sent"} className="details-smooth group border-t border-ink/10 pt-4">
           <summary className={`${CARD_TITLE} flex cursor-pointer list-none items-center gap-2 hover:text-ink [&::-webkit-details-marker]:hidden`}>
             <CaretRightIcon className="h-3.5 w-3.5 transition-transform group-open:rotate-90" aria-hidden weight="bold" />
             Registrar assinatura

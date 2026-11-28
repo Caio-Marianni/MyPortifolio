@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { LIMITS, PUBLIC_INVITE, isJpegBase64 } from "@/data/reviews";
 import { verifyInvite } from "@/services/invite";
 import { readFields, text } from "@/services/review-input";
+import { notify } from "@/services/reminders";
 import { countRecent, createReview } from "@/services/reviews";
 
 /* Fronteira de confiança: o corpo vem do navegador de quem avalia, que pode editar todos os
    campos. Duas portas:
-   - com convite: o identificador assinado abre, como sempre (fotos do projeto liberadas);
-   - sem convite: o formulário aberto da página de avaliações. Entra com o convite PUBLIC_INVITE,
-     só com a foto de perfil, e passa por um campo-isca e por um teto de envios por hora.
+   - com convite: o identificador assinado abre;
+   - sem convite: o formulário aberto da página de avaliações. Entra com o convite PUBLIC_INVITE
+     e passa por um campo-isca e por um teto de envios por hora.
    Nas duas, tudo nasce pendente: nada vai ao ar sem você aprovar no painel. A validação do
    formulário é cortesia visual; o portão de verdade é este.
 
@@ -44,21 +45,31 @@ export async function POST(request: NextRequest) {
   if ("error" in read) return fail(read.error, 400);
 
   const photo = text(body.photo);
-  const shots: string[] = Array.isArray(body.shots) ? body.shots.map((shot: unknown) => text(shot)) : [];
   if (photo && !isJpegBase64(photo, LIMITS.photo)) return fail(t("Não consegui ler sua foto.", "Could not read your photo."), 400);
-  if (shots.length > LIMITS.shots) return fail(t(`No máximo ${LIMITS.shots} fotos do projeto.`, `At most ${LIMITS.shots} project photos.`), 400);
-  if (shots.some((shot) => !isJpegBase64(shot, LIMITS.shot))) return fail(t("Não consegui ler uma das fotos.", "Could not read one of the photos."), 400);
-  /* foto do projeto é o que pesa no banco: no formulário aberto, só a de perfil */
-  if (open && shots.length) return fail(t("Fotos do projeto só pelo link de avaliação.", "Project photos only through the review link."), 400);
 
   try {
     if (open && (await countRecent(PUBLIC_INVITE, 60)) >= PUBLIC_PER_HOUR) {
       return fail(t("Muitas avaliações agora. Tente de novo daqui a pouco.", "Too many reviews right now. Please try again shortly."), 429);
     }
-    await createReview({ ...read.fields, invite: open ? PUBLIC_INVITE : invite, photo: photo || null, shots });
+    await createReview({ ...read.fields, invite: open ? PUBLIC_INVITE : invite, photo: photo || null });
   } catch (error) {
     console.error("[reviews] falha ao gravar avaliação:", error);
     return fail(t("Não consegui salvar agora. Tente de novo em instantes.", "Could not save right now. Please try again in a moment."), 500);
+  }
+
+  /* Aviso no celular. Só nota e contexto, sem nome nem texto: passa pelo servidor do ntfy.sh.
+     Falhar aqui não desfaz a avaliação, que já está salva e aparece no painel de qualquer jeito. */
+  const topic = process.env.NTFY_TOPIC;
+  if (topic) {
+    try {
+      await notify(topic, {
+        title: "Nova avaliação para moderar",
+        lines: [`${read.fields.rating} estrela${read.fields.rating === 1 ? "" : "s"} · ${read.fields.track}${open ? " · formulário aberto" : ""}`],
+        click: "https://www.caiomarianni.com.br/admin/avaliacoes",
+      });
+    } catch (error) {
+      console.error("[reviews] avaliação salva, mas o aviso no ntfy falhou:", error);
+    }
   }
 
   return NextResponse.json({ ok: true }, { status: 201 });

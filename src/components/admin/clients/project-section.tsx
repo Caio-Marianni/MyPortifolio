@@ -231,7 +231,7 @@ function ProjectCard({ project, payments, page, feito }: { project: Project; pay
         (scopeFits ? (
           <p className="text-ui leading-relaxed text-ink/75">{project.scope}</p>
         ) : (
-          <details className="group text-ui">
+          <details className="details-smooth group text-ui">
             <summary className={`flex cursor-pointer list-none items-baseline gap-3 rounded [&::-webkit-details-marker]:hidden ${FOCUS}`}>
               <span className="min-w-0 flex-1 truncate text-ink/75 group-open:hidden">{project.scope.split("\n")[0]}</span>
               <span className="ml-auto shrink-0 text-meta text-ink/55 underline decoration-ink/25 underline-offset-4 hover:text-ink">

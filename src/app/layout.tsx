@@ -93,25 +93,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  /* Fundo da página em cada tema: a barra do navegador no celular emenda com ele.
-     As duas entram no HTML do servidor, então quem segue o SO acerta antes de qualquer JS.
-     Quem escolheu o contrário do SO é corrigido pelo ThemeProvider na hidratação. */
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F1ECE5" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
-  ],
+  /* Fundo do tema claro (o padrão): a barra do navegador no celular emenda com ele.
+     Quem escolheu escuro é corrigido pelo ThemeProvider na hidratação. */
+  themeColor: "#F1ECE5",
+  /* <meta name="color-scheme" content="only light">: o mesmo aviso do CSS do :root, mas lido antes
+     de qualquer stylesheet. É o opt-out documentado do auto dark do Chrome (Android); o do app
+     Google/Chrome no iOS não garante respeitar. Quem liga o escuro no toggle sobrescreve pelo CSS. */
+  colorScheme: "only light",
   width: "device-width",
   initialScale: 1,
 };
 
 /* Roda antes do primeiro paint, e é isso que diferencia tema de idioma: trocar o idioma no
    primeiro frame só muda texto, trocar o tema é um flash creme na cara de quem pediu escuro.
-   Sem valor salvo segue o SO; com valor salvo ele manda. try/catch porque localStorage
+   Claro por padrão; escuro só por escolha no toggle. Seguir o SO deixava o painel escuro sozinho
+   no celular em modo noturno, e no navegador do iPhone isso saía lavado e ilegível. try/catch porque localStorage
    lança em navegação restrita, e aí o site simplesmente fica no claro. */
 /* Junto com o tema, a intro do site: quem já a viu nesta sessão não vê a capa piscar até o
    React chegar (detalhes em hooks/use-intro.ts). Mora aqui, e não na página, porque um <script> num
    componente de página não roda na navegação interna e o React avisa. */
-const themeScript = `(function(){try{var s=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",s==="dark"||(!s&&window.matchMedia("(prefers-color-scheme: dark)").matches))}catch(e){}try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.dataset.intro="off"}catch(e){}})()`;
+const themeScript = `(function(){try{var s=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",s==="dark")}catch(e){}try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.dataset.intro="off"}catch(e){}})()`;
 
 /* A média das avaliações entra no cabeçalho de todas as páginas, então é buscada aqui, uma
    vez por revalidação — sem isso cada página viraria um par servidor/cliente só pra ler o

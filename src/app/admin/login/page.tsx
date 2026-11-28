@@ -35,7 +35,7 @@ export default async function LoginPage(props: Params) {
     <main data-page="login" className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-chrome px-5 font-inter text-ink">
       <TarjaRelief
         backdrop={
-          <div className="absolute inset-y-0 right-0 w-[440px] max-w-full" aria-hidden>
+          <div className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[440px] max-w-full" aria-hidden>
             <MarkBackdrop path={MONOGRAM} />
           </div>
         }

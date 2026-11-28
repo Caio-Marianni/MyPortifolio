@@ -31,6 +31,7 @@ const config: Config = {
         "add-ink": "rgb(var(--add-ink) / <alpha-value>)",
         /* fundo do painel atrás da folha: trilho do menu, bloco das abas, cabeçalho da lista */
         rail: "rgb(var(--rail) / <alpha-value>)",
+        "rail-ink": "rgb(var(--rail-ink) / <alpha-value>)",
         /* A folha branca ao lado da tarja e o creme dos cards sobre ela. O site fica sempre no
            claro; no painel os dois escurecem com o tema. */
         sheet: "rgb(var(--sheet) / <alpha-value>)",
@@ -61,6 +62,8 @@ const config: Config = {
           "0%, 70%, 100%": { filter: "brightness(1)" },
           "78%": { filter: "brightness(1.55) drop-shadow(0 0 0.3em rgb(var(--accent) / 0.75))" },
         },
+        /* a nota contando de 0.0 (Score); o fim é o valor da própria nota */
+        score: { from: { "--score": "0" } },
         /* estrelas da nota enchendo da esquerda para a direita (Stars `reveal`); o fim é o recorte da nota */
         "star-fill": {
           from: { clipPath: "inset(0 100% 0 0)" },
@@ -74,12 +77,18 @@ const config: Config = {
         },
         /* o fundo escuro atrás de uma janela (<dialog>) aparecendo junto com ela */
         "fade-in": { from: { opacity: "0" } },
+        /* linha de lista do painel entrando ao trocar o filtro (rowIn, styles.ts): menos curso que o
+           `rise`, que o painel é ferramenta e não vitrine */
+        "row-in": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
+        /* o anel do placar enchendo de zero; o fim é o strokeDasharray do círculo (score-area.tsx) */
+        "ring-fill": { from: { strokeDasharray: "0 100" } },
         /* intro "faixa partida": a linha laranja risca a borda da tarja de cima
-           para baixo e some; a capa preta sai para a direita (desktop) ou para baixo (celular) */
+           para baixo e some; a capa preta sai para a direita (só no desktop) */
         "faixa-draw": { from: { transform: "scaleY(0)" }, to: { transform: "scaleY(1)" } },
         "fade-out": { to: { opacity: "0" } },
         "faixa-open-x": { to: { transform: "translateX(101%)" } },
-        "faixa-open-y": { to: { transform: "translateY(101%)" } },
+        /* intro do celular: a folha sobe de baixo da tela até o lugar, por cima da tarja parada */
+        "faixa-rise": { from: { transform: "translateY(45svh)" }, to: { transform: "none" } },
         /* Painel. `flash`: o item que você acabou de salvar ou receber acende em laranja e apaga.
            Só sombra: a de dentro tinge o item por cima do fundo, a de fora estende o tom 8px sem
            mexer no layout — e a cor de fundo do próprio item (o creme de um card) fica intacta.
@@ -112,13 +121,19 @@ const config: Config = {
         "star-shine": "star-shine 4.5s ease-in-out infinite",
         /* 800ms e ease-out cúbico: a mesma conta do use-count-up, então a cor anda junto com o número */
         "star-fill": "star-fill 800ms cubic-bezier(0.33, 1, 0.68, 1) both",
+        score: "score 800ms cubic-bezier(0.33, 1, 0.68, 1) both",
         /* `both`: o card fica invisível durante o próprio atraso, senão piscava antes de entrar */
         rise: "rise 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
         "fade-in": "fade-in 300ms ease-out both",
+        "row-in": "row-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
+        "ring-fill": "ring-fill 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both",
         /* tempos da intro: linha em 0–450ms, capa abre de 520ms a 1270ms, conteúdo sobe a partir de 950ms */
         "faixa-line": "faixa-draw 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 1000ms forwards",
         "faixa-open-x": "faixa-open-x 750ms cubic-bezier(0.7, 0, 0.2, 1) 520ms forwards",
-        "faixa-open-y": "faixa-open-y 750ms cubic-bezier(0.7, 0, 0.2, 1) 520ms forwards",
+        /* celular: linha risca o pé da tarja em 0–450ms, a folha sobe de 450ms a 1150ms e a cobre;
+           a linha some por baixo dela. 45svh tira a folha (e a barra de contato presa nela) da tela. */
+        "faixa-line-x": "grow-x 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 900ms forwards",
+        "faixa-rise": "faixa-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 450ms both",
         flash: "flash 1.8s ease-out",
         "reveal-x": "reveal-x 800ms cubic-bezier(0.33, 1, 0.68, 1) 150ms both",
         "grow-x": "grow-x 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both",

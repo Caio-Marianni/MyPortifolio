@@ -15,7 +15,7 @@
    Editar cor do site é editar estas duas listas — nenhum hex solto nos componentes.
 
    O tema é a classe `dark` no <html>, posta pelo script do layout antes do primeiro paint.
-   Nada de `@media (prefers-color-scheme)` aqui: o script já resolveu sistema + escolha salva,
+   Nada de `@media (prefers-color-scheme)` aqui: quem decide é o script do layout (escolha salva no toggle),
    e duplicar a regra em media query faria o SO ganhar de quem escolheu o contrário.
 
    `.theme-light` reaproveita esta lista para prender um trecho no claro mesmo com `.dark` no
@@ -36,8 +36,11 @@
   --danger: 179 38 30; /* #B3261E */
   /* verde de "adicionar" (painel): 5.4:1 com texto branco */
   --add: 31 122 58; /* #1F7A3A */
-  /* fundo do painel atrás da folha (trilho do menu, abas): o laranja da marca bem escuro */
-  --rail: 92 33 8; /* #5C2108 */
+  /* fundo do painel atrás da folha (trilho do menu): o laranja da marca um degrau abaixo do acento,
+     pra não brigar com os destaques laranjas das listas */
+  --rail: 184 61 0; /* #B83D00 */
+  /* texto e ícones no trilho: branco (5.6:1); o creme esmaecido de antes não passa no laranja */
+  --rail-ink: 255 255 255;
   --add-ink: 255 255 255;
   --sheet: 255 255 255; /* folha ao lado da tarja, poço do campo */
   --paper: 246 244 241; /* #F6F4F1 card creme sobre a folha */
@@ -52,33 +55,36 @@
   color-scheme: only light;
 }
 
-/* Creme cheio sobre quase-preto floresce, então o texto escuro é #EDE7DE, não #F1ECE5.
-   O laranja sobe um degrau pelo motivo inverso: #FF5500 sobre #121110 fica barrento.
+/* Grafite neutro (2026-11-28): o preto quente puxado pro marrom de antes parecia sujo no painel.
+   Sem tom nenhum, o laranja do trilho e dos destaques é a única cor da tela. O texto é um branco
+   suave (#ECECEE), não o branco puro, que floresce no fundo escuro.
+   O laranja sobe um degrau: #FF5500 sobre o grafite fica barrento.
    A tarja continua mais escura que a página, como no claro — é o gesto da capa. */
 .dark {
-  --surface: 18 17 16; /* #121110 quase-preto quente */
-  --surface-raised: 28 26 24; /* #1C1A18 */
-  --surface-sunken: 10 9 8; /* #0A0908 */
-  --ink: 237 231 222; /* #EDE7DE */
-  --chrome: 10 9 8; /* #0A0908 */
-  --chrome-ink: 237 231 222; /* #EDE7DE */
-  --fill: 237 231 222; /* #EDE7DE inverte: claro sobre página escura */
-  --fill-ink: 18 17 16; /* #121110 */
+  --surface: 23 23 26; /* #17171A grafite */
+  --surface-raised: 31 31 35; /* #1F1F23 */
+  --surface-sunken: 15 15 17; /* #0F0F11 */
+  --ink: 236 236 238; /* #ECECEE */
+  --chrome: 15 15 17; /* #0F0F11 */
+  --chrome-ink: 236 236 238; /* #ECECEE */
+  --fill: 236 236 238; /* #ECECEE inverte: claro sobre página escura */
+  --fill-ink: 23 23 26; /* #17171A */
   --accent: 255 106 31; /* #FF6A1F */
   --accent-hover: 255 132 66; /* #FF8442 */
   /* Branco no #FF6A1F dá 2.9:1 — o laranja subiu para ler bem sobre a página escura e levou o
      branco abaixo do AA. Aqui o texto do botão laranja é a própria página. */
-  --accent-ink: 18 17 16; /* #121110 */
+  --accent-ink: 23 23 26; /* #17171A */
   --danger: 242 184 181; /* #F2B8B5 */
   /* no escuro o verde sobe, como o laranja, e o texto vira a página */
   --add: 95 203 133; /* #5FCB85 */
-  --rail: 58 20 5; /* #3A1405 — mais fundo, para a folha escura ainda se destacar */
-  --add-ink: 18 17 16; /* #121110 */
+  --rail: 160 52 0; /* #A03400 — um degrau abaixo, para a folha escura ainda se destacar */
+  --rail-ink: 255 255 255;
+  --add-ink: 23 23 26; /* #17171A */
   /* o site fica preso no claro (.theme-light); estes dois só escurecem no painel */
-  --sheet: 18 17 16; /* #121110 */
-  --paper: 28 26 24; /* #1C1A18 */
+  --sheet: 23 23 26; /* #17171A */
+  --paper: 31 31 35; /* #1F1F23 */
   /* no escuro o cabeçalho sobe em vez de descer: os itens dentro do card já são a folha, mais funda */
-  --paper-head: 38 35 32; /* #262320 */
+  --paper-head: 42 42 47; /* #2A2A2F */
 
   color-scheme: dark;
 }
@@ -143,6 +149,37 @@ body {
   }
 }
 
+/* Nota contando de 0.0 até o valor (Score, brand-marks.tsx). Em CSS, e não em JS, por dois motivos:
+   começa na primeira pintura junto com as estrelas (o JS só rodava depois da hidratação, que no
+   celular chega tarde — a contagem largava atrasada e pulava quadros para alcançar o relógio), e
+   não disputa a thread com a hidratação. `--score` é a nota ×10 animada; inteiro e decimal saem
+   dela em contadores. O -4.5 arredonda para baixo sem cair em empate (x.5) em nenhum passo.
+   Sem @property (navegador antigo) a animação não interpola, mas o valor final aparece. */
+@property --score {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --score-int {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --score-dec {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.score {
+  --score: var(--score-end);
+  --score-int: calc((var(--score) - 4.5) / 10);
+  --score-dec: calc(var(--score) - var(--score-int) * 10);
+  counter-reset: score-int var(--score-int) score-dec var(--score-dec);
+}
+.score::after {
+  content: counter(score-int) "." counter(score-dec);
+}
+
 /* Autofill do Chrome pinta a própria caixa; refaz na cor do poço para não abrir um bloco
    cinza no meio do campo. */
 input:-webkit-autofill,
@@ -193,5 +230,31 @@ textarea:-webkit-autofill:active {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Abrir e fechar um <details> com suavidade (classe `details-smooth`): a altura do conteúdo vai de
+   0 até `auto` e ele aparece em fade. Só CSS — o <details> continua nativo (teclado, leitor de
+   tela). `interpolate-size` e `::details-content` são do Chrome/Edge recentes; nos outros abre na
+   hora, como antes. Não vale para o Dropdown: o menu dele é absoluto e seria cortado. */
+.details-smooth {
+  interpolate-size: allow-keywords;
+}
+.details-smooth::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms ease-out,
+    content-visibility 220ms allow-discrete;
+}
+.details-smooth[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .details-smooth::details-content {
+    transition: none;
   }
 }

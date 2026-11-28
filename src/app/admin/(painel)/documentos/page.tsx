@@ -5,8 +5,8 @@ import { ArrowRightIcon, FileTextIcon, PlusIcon, UserIcon } from "@phosphor-icon
 import { GenerateForm } from "@/components/admin/documents/client-documents";
 import { DocumentList } from "@/components/admin/documents/document-list";
 import { Select } from "@/components/admin/fields";
-import { FilterMenu } from "@/components/admin/filter-menu";
 import { FormCard } from "@/components/admin/form-card";
+import { ListTabs } from "@/components/admin/list-tabs";
 import { Modal } from "@/components/admin/modal";
 import { ModalActions } from "@/components/admin/modal-actions";
 import { PageHeader } from "@/components/admin/page-header";
@@ -102,27 +102,26 @@ export default async function DocumentosPage(props: Params) {
   const shown = ver === "todos" ? all : all.filter((doc) => doc.status === ver);
   /* a lista como está (com o filtro): pra onde a janela volta ao fechar */
   const here = ver === "todos" ? PAGE : `${PAGE}?ver=${ver}`;
+  const count = (status: (typeof DOC_STATUSES)[number]) => all.filter((doc) => doc.status === status).length;
+  const waiting = count("sent");
+  const drafts = count("draft");
+  /* a frase do header: o que está parado esperando você */
+  const summary =
+    all.length === 0
+      ? "Propostas e contratos, de todos os clientes."
+      : [waiting ? `${waiting} aguardando assinatura` : "nada aguardando assinatura", drafts && `${drafts} ${drafts === 1 ? "rascunho" : "rascunhos"}`]
+          .filter(Boolean)
+          .join(" · ");
 
   return (
-    <>
+    /* Mesmo arranjo de Clientes e Avaliações: no desktop a tela cabe na janela e só as linhas rolam. */
+    <div className="lg:flex lg:h-[calc(100dvh-56px)] lg:flex-col">
       <PageHeader
         title="Documentos"
         icon={FileTextIcon}
-        description="Propostas e contratos, de todos os clientes."
+        description={summary}
         actions={
           <>
-            <FilterMenu
-              base={PAGE}
-              current={ver}
-              options={[
-                { value: "todos", label: "Todos", count: all.length },
-                ...DOC_STATUSES.map((status) => ({
-                  value: status,
-                  label: DOC_STATUS_LABEL[status],
-                  count: all.filter((doc) => doc.status === status).length,
-                })),
-              ]}
-            />
             <Link href={`${PAGE}/modelos`} className={BUTTON}>
               <FileTextIcon className="h-4 w-4" aria-hidden weight="bold" />
               Modelos
@@ -135,6 +134,17 @@ export default async function DocumentosPage(props: Params) {
           </>
         }
       />
+
+      {all.length > 0 && (
+        <ListTabs
+          base={PAGE}
+          current={ver}
+          options={[
+            { value: "todos", label: "Todos", count: all.length },
+            ...DOC_STATUSES.map((status) => ({ value: status, label: DOC_STATUS_LABEL[status], count: count(status), alert: status === "sent" })),
+          ]}
+        />
+      )}
 
       {novo !== undefined && docs !== null && (
         <Modal title="Novo documento" closeHref={here}>
@@ -149,12 +159,13 @@ export default async function DocumentosPage(props: Params) {
       )}
 
       {docs !== null && shown.length === 0 && (
-        <p className="text-ui text-ink/60">
+        <p className="py-10 text-center text-ui text-ink/55">
           {all.length === 0 ? "Nenhum documento ainda. Crie um modelo e gere o primeiro no botão aí em cima." : "Nada neste filtro."}
         </p>
       )}
 
-      {shown.length > 0 && <DocumentList docs={shown} />}
-    </>
+      {/* a chave do filtro remonta a lista: as linhas entram de novo só ao trocar de aba */}
+      {shown.length > 0 && <DocumentList key={ver} docs={shown} />}
+    </div>
   );
 }

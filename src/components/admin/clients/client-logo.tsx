@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/* A logo do cliente na lista: o favicon do site dele (o /api/favicon, o mesmo do gerador de QR)
+/* A logo do cliente na lista: o favicon do site dele (o /api/favicon)
    num quadrado da cor da folha. Sem site, ou se o ícone não vier, ficam as iniciais. Cliente só
    pelo `onError`; e um erro que acontece antes de hidratar o React não vê, então o efeito confere
    a imagem já quebrada também. Decorativa: o nome vem logo ao lado. */

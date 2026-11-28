@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
-import { CARD, CARD_TITLE, NUM } from "@/components/ui/styles";
+import { NUM, rowIn } from "@/components/ui/styles";
 import { br, relativeDays } from "@/services/dates";
 import type { ScoreItem } from "@/services/scoreboard";
 
-/** O anel da meta da semana com o ícone no meio. `progress` de 0 a 1 (passa de 1 e fica cheio). */
+/** O anel da meta da semana com o ícone no meio. `progress` de 0 a 1 (passa de 1 e fica cheio).
+    Enche de zero ao abrir a tela (`animate-ring-fill`): a animação só tem o começo, e o fim é o
+    `strokeDasharray` do próprio círculo. */
 function Ring({ progress, tone, children }: { progress: number; tone: string; children: ReactNode }) {
   const pct = Math.min(Math.max(progress, 0), 1) * 100;
   return (
-    <div className="relative h-16 w-16 shrink-0 md:h-20 md:w-20">
+    <div className="relative h-20 w-20 shrink-0">
       <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90" aria-hidden>
         <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-ink/10" />
         {/* sem progresso não desenha: a ponta redonda deixaria um ponto no anel vazio */}
@@ -21,7 +23,7 @@ function Ring({ progress, tone, children }: { progress: number; tone: string; ch
             strokeLinecap="round"
             pathLength={100}
             strokeDasharray={`${pct} 100`}
-            className={`transition-[stroke-dasharray] duration-700 ${tone}`}
+            className={`animate-ring-fill motion-reduce:animate-none ${tone}`}
           />
         )}
       </svg>
@@ -30,7 +32,8 @@ function Ring({ progress, tone, children }: { progress: number; tone: string; ch
   );
 }
 
-/** Uma área do placar: anel à esquerda; título, o resumo da semana e o que aconteceu, à direita. */
+/** Uma área do placar, numa coluna: em cima o cartão com o anel, o título, a porcentagem da meta e
+    o resumo; embaixo, sem caixa, o que aconteceu na semana — a mesma lista das outras telas. */
 export function ScoreArea({
   icon,
   title,
@@ -55,33 +58,37 @@ export function ScoreArea({
   renderValue?: (item: ScoreItem) => ReactNode;
 }) {
   return (
-    <section className={`${CARD} flex gap-4 md:gap-6`}>
-      <Ring progress={progress} tone={tone}>
-        {icon}
-      </Ring>
-      <div className="min-w-0 flex-1">
-        <h2 className={CARD_TITLE}>{title}</h2>
-        <p className={`${NUM} mt-1 font-mono text-meta text-ink/65`}>{summary}</p>
-        {items.length === 0 ? (
-          <p className="mt-3 text-ui text-ink/50">{empty}</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-ink/10">
-            {items.map((item, i) => (
-              <li key={i} className="flex items-baseline gap-3 py-2 text-ui">
-                <span className="min-w-0 flex-1 truncate">
-                  {item.title}
-                  {item.detail && <span className="text-ink/55"> · {item.detail}</span>}
-                </span>
-                {renderValue?.(item)}
-                <time dateTime={item.day} title={br(item.day)} className={`${NUM} w-[92px] shrink-0 text-right text-meta text-ink/55`}>
-                  {relativeDays(item.day, today)}
-                  {item.time && ` ${item.time}`}
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
+    <section className="flex min-w-0 flex-col">
+      <div className="flex items-center gap-4 rounded-xl border border-ink/10 bg-paper p-5">
+        <Ring progress={progress} tone={tone}>
+          {icon}
+        </Ring>
+        <div className="min-w-0">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/55">{title}</h2>
+          <p className={`${NUM} mt-1 text-[26px] font-bold leading-none tracking-[-0.01em]`}>{Math.round(progress * 100)}%</p>
+          <p className={`${NUM} mt-2 text-meta text-ink/60`}>{summary}</p>
+        </div>
       </div>
+
+      {items.length === 0 ? (
+        <p className="py-8 text-center text-ui text-ink/50">{empty}</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+          {items.map((item, i) => (
+            <li key={i} className={`flex items-baseline gap-3 px-1 py-2.5 text-ui ${rowIn(i)}`}>
+              <span className="min-w-0 flex-1 truncate">
+                {item.title}
+                {item.detail && <span className="text-ink/55"> · {item.detail}</span>}
+              </span>
+              {renderValue?.(item)}
+              <time dateTime={item.day} title={br(item.day)} className={`${NUM} shrink-0 text-right text-meta text-ink/55`}>
+                {relativeDays(item.day, today)}
+                {item.time && ` ${item.time}`}
+              </time>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

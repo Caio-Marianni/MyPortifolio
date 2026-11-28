@@ -28,8 +28,6 @@ export interface Review {
   project: number | null;
   /** o cliente mandou foto? o arquivo em si vem por `reviewImage(id)` */
   photo: boolean;
-  /** quantas fotos do projeto ele anexou — as URLs são `reviewImage(id, 0..shots-1)` */
-  shots: number;
   /** mês em que chegou, "YYYY-MM" — o card mostra mês e ano, o dia não acrescenta nada */
   month: string;
   /** sobe a cada edição no painel; entra na URL das imagens pra furar o cache de um ano */
@@ -48,13 +46,11 @@ export interface ReviewRecord extends Review {
   date: string;
 }
 
-/** Endereço da imagem de uma avaliação: sem índice é a foto do cliente, com índice é a
-    enésima foto do projeto. Uma função só porque quem monta a URL são quatro telas.
+/** Endereço da foto do cliente. Uma função só porque quem monta a URL são várias telas.
     `v` é a versão da avaliação: a rota serve com cache de um ano, e editar no painel troca o
     endereço — sem ela a foto nova nunca chegaria a quem já viu a antiga. */
-export function reviewImage(review: Pick<Review, "id" | "version">, index?: number): string {
-  const base = `/api/reviews/${review.id}/image?v=${review.version}`;
-  return index === undefined ? base : `${base}&i=${index}`;
+export function reviewImage(review: Pick<Review, "id" | "version">): string {
+  return `/api/reviews/${review.id}/image?v=${review.version}`;
 }
 
 const MONTHS = {
@@ -119,8 +115,8 @@ export function ratingMark(stats: TrackStats): { value: string; stars: number } 
 }
 
 /** Limites do formulário — validados no cliente e de novo na rota, que é a fronteira real.
-    `photo` e `shot` contam caracteres de base64, que é como a imagem viaja e como ela é
-    guardada: ~4 caracteres por 3 bytes, então 80k ≈ 60KB e 600k ≈ 450KB. O navegador já
+    `photo` conta caracteres de base64, que é como a imagem viaja e como ela é
+    guardada: ~4 caracteres por 3 bytes, então 80k ≈ 60KB. O navegador já
     redimensiona antes de enviar (services/image.ts); estes números são o teto de quem
     resolver mandar à mão. */
 /** O "convite" de quem avalia pelo formulário aberto do site, sem link. Os parênteses não saem de
@@ -134,8 +130,6 @@ export const LIMITS = {
   email: 120,
   invite: 60,
   photo: 80_000,
-  shot: 600_000,
-  shots: 3,
 } as const;
 
 /* Imagem chega e é guardada como base64 cru de JPEG, sem prefixo `data:` — assim não há mime

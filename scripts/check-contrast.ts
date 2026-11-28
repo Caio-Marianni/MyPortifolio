@@ -64,7 +64,7 @@ const PAIRS: Array<[string, string, string, number, number]> = [
   ["texto sobre o acento", "accent-ink", "accent", 1, 4.5],
   ["texto sobre o acento, hover", "accent-ink", "accent-hover", 1, 4.5],
   ["botão de adicionar", "add-ink", "add", 1, 4.5],
-  ["texto no trilho do painel", "chrome-ink", "rail", 0.65, 4.5],
+  ["texto no trilho do painel", "rail-ink", "rail", 1, 4.5],
 ];
 
 let worst = Infinity;

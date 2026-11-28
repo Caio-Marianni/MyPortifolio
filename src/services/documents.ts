@@ -95,6 +95,9 @@ export interface Template extends TemplateFields {
   id: number;
   /** "DD/MM/YYYY" */
   updatedAt: string;
+  /** a mesma data em "YYYY-MM-DD". O texto só muda no rascunho, então num enviado ela é o dia em
+      que foi enviado — é dela que sai o "há 12 dias" da lista. */
+  updatedOn: string;
 }
 
 export function readTemplate(form: FormData): { fields: TemplateFields } | { error: string } {
@@ -150,13 +153,17 @@ export interface Document {
   signedUrl: string | null;
   /** "DD/MM/YYYY" */
   updatedAt: string;
+  /** a mesma data em "YYYY-MM-DD". O texto só muda no rascunho, então num enviado ela é o dia em
+      que foi enviado — é dela que sai o "há 12 dias" da lista. */
+  updatedOn: string;
 }
 
 const DOC_SELECT = `
   select d.id, d.client_id as "clientId", c.name as "clientName", d.project_id as "projectId", d.plan_id as "planId",
          d.kind, d.title, d.body, d.status, d.signed_url as "signedUrl",
          to_char(d.signed_on, 'YYYY-MM-DD') as "signedOn",
-         to_char(d.updated_at, 'DD/MM/YYYY') as "updatedAt"
+         to_char(d.updated_at, 'DD/MM/YYYY') as "updatedAt",
+         to_char(d.updated_at at time zone 'America/Sao_Paulo', 'YYYY-MM-DD') as "updatedOn"
   from documents d join clients c on c.id = d.client_id`;
 
 /** Sem cliente, todos — a tela de documentos; com cliente, os dele — a ficha. */

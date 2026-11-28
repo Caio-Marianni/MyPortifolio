@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/services/admin-session";
 
-/* Só o painel usa (logo do cliente, gerador de QR). Aberta, um robô com domínios aleatórios
+/* Só o painel usa (logo do cliente). Aberta, um robô com domínios aleatórios
    gravava uma entrada nova no cache (KV) a cada chamada e gastava a cota grátis de gravações. */
 export async function GET(request: NextRequest) {
   if (!(await isAdmin())) return new NextResponse(null, { status: 401 });

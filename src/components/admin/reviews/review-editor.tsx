@@ -4,12 +4,11 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ImageSquareIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { BUTTON, FIELD, LABEL } from "@/components/ui/styles";
 import { PickerButton } from "@/components/reviews/review-form";
 import { allProjects } from "@/data/projects";
 import { LIMITS, TRACKS, TRACK_LABEL, reviewImage, type ReviewRecord, type Track } from "@/data/reviews";
-import { PHOTO_SIZE, SHOT_SIZE, preview, shrink } from "@/services/image";
+import { PHOTO_SIZE, preview, shrink } from "@/services/image";
 
 /* Edição de uma avaliação pelo painel: todos os campos, a data e as imagens. Cliente porque
    imagem nova passa pelo mesmo redimensionamento do formulário do contratante antes de sair
@@ -21,13 +20,8 @@ import { PHOTO_SIZE, SHOT_SIZE, preview, shrink } from "@/services/image";
    Sem `review` é cadastro: o mesmo formulário vazio, que posta em /api/reviews/manual em vez
    de editar — pra avaliação que chegou por WhatsApp ou e-mail. */
 
-const REMOVE =
-  "absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black";
-
 /** "keep" é a foto que já está no banco; null é sem foto; texto é a nova, em base64 cru */
 type Photo = "keep" | string | null;
-/** número é foto do projeto que já estava (índice no banco); texto é nova */
-type Shot = number | string;
 
 export function ReviewEditor({ review }: { review?: ReviewRecord }) {
   const router = useRouter();
@@ -40,33 +34,20 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
   const [comment, setComment] = useState(review?.comment ?? "");
   const [date, setDate] = useState(review?.date ?? today);
   const [photo, setPhoto] = useState<Photo>(review?.photo ? "keep" : null);
-  const [shots, setShots] = useState<Shot[]>(Array.from({ length: review?.shots ?? 0 }, (_, i) => i));
   /* só no cadastro: quem chegou por fora você já conferiu, então nasce publicada por padrão */
   const [publish, setPublish] = useState(true);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /* "keep" e índice só existem na edição, quando há `review` pra montar a URL */
-  const src = (value: "keep" | number | string): string =>
-    typeof value === "string" && value !== "keep"
-      ? preview(value)
-      : review
-        ? reviewImage(review, value === "keep" ? undefined : value)
-        : "";
+  /* "keep" só existe na edição, quando há `review` pra montar a URL */
+  const src = (value: string): string => (value !== "keep" ? preview(value) : review ? reviewImage(review) : "");
 
-  /* um caminho só pras duas imagens, como no formulário do contratante */
-  const pick = async (files: FileList, square: boolean) => {
+  const pick = async (files: FileList) => {
     setBusy(true);
     setError(null);
     try {
-      if (square) {
-        setPhoto(await shrink(files[0], PHOTO_SIZE, LIMITS.photo, true));
-      } else {
-        const room = LIMITS.shots - shots.length;
-        const novas = await Promise.all(Array.from(files).slice(0, room).map((file) => shrink(file, SHOT_SIZE, LIMITS.shot)));
-        setShots((prev) => [...prev, ...novas]);
-      }
+      setPhoto(await shrink(files[0], PHOTO_SIZE, LIMITS.photo, true));
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Não consegui ler essa imagem.");
     } finally {
@@ -92,7 +73,6 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
           comment,
           date,
           photo,
-          shots: shots.map((shot) => (typeof shot === "number" ? { keep: shot } : shot)),
           publish,
         }),
       });
@@ -126,7 +106,7 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
           </span>
           <span className="flex gap-1.5">
             <PickerButton
-              onPick={(files) => pick(files, true)}
+              onPick={pick}
               disabled={busy}
               className="text-meta text-ink/65 underline underline-offset-4 hover:text-ink"
             >
@@ -229,39 +209,6 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
         />
       </div>
 
-      <div>
-        <p className={LABEL}>Fotos do projeto</p>
-        <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {shots.map((shot, i) => (
-            <span key={typeof shot === "number" ? `keep-${shot}` : shot.slice(-32)} className="relative aspect-[4/3] overflow-hidden bg-ink/[0.07]">
-              <Image src={src(shot)} alt="" fill unoptimized sizes="180px" className="object-cover" />
-              <button
-                type="button"
-                onClick={() => setShots((prev) => prev.filter((_, at) => at !== i))}
-                aria-label={`Tirar foto ${i + 1}`}
-                className={REMOVE}
-              >
-                <XIcon className="h-3.5 w-3.5" aria-hidden weight="bold" />
-              </button>
-            </span>
-          ))}
-
-          {shots.length < LIMITS.shots && (
-            <PickerButton
-              onPick={(files) => pick(files, false)}
-              multiple
-              disabled={busy}
-              className="flex aspect-[4/3] flex-col items-center justify-center gap-1.5 border border-dashed border-ink/30 text-ink/60 transition-colors hover:border-ink/70 hover:text-ink"
-            >
-              <ImageSquareIcon className="h-5 w-5" aria-hidden weight="regular" />
-              <span className="text-meta">
-                {shots.length}/{LIMITS.shots}
-              </span>
-            </PickerButton>
-          )}
-        </div>
-      </div>
-
       {busy && <p className="text-meta text-ink/60">Preparando a imagem...</p>}
 
       {error && (
@@ -281,7 +228,7 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
         <button type="submit" disabled={saving || busy} className={BUTTON}>
           {saving ? "Salvando..." : review ? "Salvar" : "Cadastrar avaliação"}
         </button>
-        <Link href="/admin/avaliacoes" className={BUTTON}>
+        <Link href="/admin/avaliacoes" scroll={false} data-modal-close className={BUTTON}>
           Cancelar
         </Link>
       </div>

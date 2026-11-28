@@ -12,6 +12,8 @@ import { useRating } from "@/contexts/reviews-context";
 import { localePath } from "@/data/locale";
 import { NICHES, thumbLoader, thumbnails, type Thumbnail } from "@/data/thumbnails";
 import { useKeyClick } from "@/hooks/use-key-click";
+import { usePlayOnce } from "@/hooks/use-play-once";
+import { useUrlFilter } from "@/hooks/use-url-filter";
 import { useWhatsapp } from "@/hooks/use-whatsapp";
 import { THUMB_BAR, THUMB_TILE } from "@/components/site/thumb-strip";
 
@@ -35,7 +37,9 @@ export function ThumbnailsPage() {
   const rating = useRating("thumbs");
   const whatsapp = useWhatsapp();
   const keyClick = useKeyClick();
-  const [niche, setNiche] = useState<string | null>(null);
+  const [niche, setNiche] = useUrlFilter("niche", NICHES);
+  /* peças sobem na entrada e a cada filtro, mas não ao trocar o idioma (que remonta a página) */
+  const [risePieces, setRisePieces] = useState(usePlayOnce("thumbnails"));
   /* posição da peça aberta dentro da lista filtrada; `null` com o visor fechado */
   const [open, setOpen] = useState<number | null>(null);
   const viewer = useRef<HTMLDialogElement>(null);
@@ -46,7 +50,8 @@ export function ThumbnailsPage() {
   /* filtro de alternar, como o das avaliações: apertar o nicho ligado solta e volta para todas */
   const toggle = (key: string) => {
     keyClick();
-    setNiche((v) => (v === key ? null : key));
+    setRisePieces(true);
+    setNiche(niche === key ? null : key);
   };
   const show = (i: number) => {
     setOpen(i);
@@ -113,7 +118,7 @@ export function ThumbnailsPage() {
           {/* `key={niche}`: trocar o filtro remonta a grade e as peças sobem de novo */}
           <ul key={niche ?? "all"} className="grid gap-3 pt-6 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((thumb, i) => (
-              <li key={thumb.id} className="animate-rise motion-reduce:animate-none">
+              <li key={thumb.id} className={risePieces ? "animate-rise motion-reduce:animate-none" : undefined}>
                 <button type="button" onClick={() => show(i)} aria-label={pt ? `Ampliar: ${label(thumb)}` : `Enlarge: ${label(thumb)}`} className={`group block w-full ${FOCUS}`}>
                   <span className={`${THUMB_TILE} bg-chrome`}>
                     {/* o nome do botão é o aria-label acima; o alt é para a busca de imagens — nesta

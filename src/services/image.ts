@@ -9,8 +9,6 @@
 
 /** avatar: quadrado, do tamanho que o card mostra em tela retina */
 export const PHOTO_SIZE = 256;
-/** foto do projeto: maior lado, o bastante pra abrir em tela cheia sem pesar */
-export const SHOT_SIZE = 1280;
 
 /* Vai baixando a qualidade até caber no teto do campo. Foto de celular normal passa na
    primeira; panorama e print de tela cheia é que precisam das outras duas. */

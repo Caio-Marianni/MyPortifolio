@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { StarIcon } from "@phosphor-icons/react/ssr";
 
 /* Peças de marca que apareciam copiadas em três arquivos cada (o slide 16:9, a pilha do
@@ -6,6 +7,23 @@ import { StarIcon } from "@phosphor-icons/react/ssr";
 
 /** Fonte da nota grande. Vale também para a versão vertical do rail, que fica no slide. */
 export const RATING_FONT = "font-ricko";
+
+/** A nota contando de 0.0 até `value` (CSS em globals.css, `.score`), no mesmo tempo e curva das
+    estrelas `reveal` e com o mesmo `--reveal-offset`. O texto real fica para leitor de tela e
+    busca; o visível é o contador. `still` mostra direto o valor final.
+    O style só carrega o dado: são 51 notas possíveis, uma classe por nota seria pior. */
+export function Score({ value, still, className = "" }: { value: number; still?: boolean; className?: string }) {
+  return (
+    <span className={className}>
+      <span className="sr-only">{value.toFixed(1)}</span>
+      <span
+        aria-hidden
+        className={`score ${still ? "" : "animate-score [animation-delay:var(--reveal-offset,0ms)] motion-reduce:animate-none"}`}
+        style={{ "--score-end": Math.round(value * 10) } as CSSProperties}
+      />
+    </span>
+  );
+}
 
 /** Tamanho em `em` — acompanha o corpo de texto de quem a envolve, em qualquer composição. */
 /* Atraso de cada estrela na onda de brilho, da primeira à quinta. Classes inteiras porque o
@@ -26,7 +44,7 @@ const FILL_END = [
 ];
 
 /** `reveal`: as cinco estrelas ficam sempre visíveis, escuras, e a cor enche da esquerda para a
-    direita no ritmo da contagem da nota (800ms, mesma curva do use-count-up). Só existe na tarja
+    direita no ritmo da contagem da nota (800ms, mesma curva do Score). Só existe na tarja
     preta — o trilho escuro é calculado para ela. `--reveal-offset` atrasa o enchimento para quem
     conta mais tarde (a home, depois da intro).
     `shine`: de tempos em tempos uma onda de luz passa pelas estrelas, da esquerda para a

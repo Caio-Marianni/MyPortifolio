@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LIMITS } from "@/data/reviews";
 import { isAdmin } from "@/services/admin-session";
 import { getImage } from "@/services/reviews";
 
@@ -7,21 +6,13 @@ import { getImage } from "@/services/reviews";
    arquivo. É o que mantém o HTML da página de avaliações pequeno: sem esta rota, cada foto
    viajaria inteira dentro do markup de toda visita.
 
-   `?i=` ausente é a foto do cliente; `?i=0..2` são as fotos do projeto.
-
    ponytail: banco como storage de imagem, sem CDN. O cache imutável de um ano faz o navegador
    e a borda pedirem uma vez só, e o volume é de dezenas de arquivos — trocar por blob storage
    se um dia virar centenas. */
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) return new NextResponse(null, { status: 404 });
-
-  const raw = request.nextUrl.searchParams.get("i");
-  const index = raw === null ? undefined : Number(raw);
-  if (index !== undefined && (!Number.isInteger(index) || index < 0 || index >= LIMITS.shots)) {
-    return new NextResponse(null, { status: 404 });
-  }
 
   /* Sessão do painel abre as não publicadas — sem ela, foto de avaliação pendente ou recusada
      não existe pra quem chutar o id. */
@@ -29,7 +20,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   let data: string | null;
   try {
-    data = await getImage(id, index, admin);
+    data = await getImage(id, admin);
   } catch (error) {
     console.error("[reviews] falha ao ler imagem:", error);
     return new NextResponse(null, { status: 500 });

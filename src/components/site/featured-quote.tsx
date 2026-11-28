@@ -1,4 +1,4 @@
-import { ReviewPhoto, ReviewShots } from "@/components/reviews/review-photo";
+import { ReviewPhoto } from "@/components/reviews/review-photo";
 import { Stars } from "@/components/ui/brand-marks";
 import { ClampedQuote } from "@/components/ui/clamped-quote";
 import { formatMonth, type Review } from "@/data/reviews";
@@ -28,11 +28,6 @@ export function FeaturedQuote({ review, projectTitle, language }: { review: Revi
       </div>
 
       {/* as fotos que o cliente anexou são prova: no destaque vão grandes, não em miniatura */}
-      {review.shots > 0 && (
-        <div className="max-w-[380px]">
-          <ReviewShots review={review} label={pt ? "Foto do projeto" : "Project photo"} />
-        </div>
-      )}
 
       <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <ReviewPhoto review={review} className="h-11 w-11 bg-ink/[0.07] text-[16px] text-ink/60" />

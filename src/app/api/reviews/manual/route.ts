@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/services/admin-session";
-import { readFields, readImages, text, validDate } from "@/services/review-input";
+import { readFields, readPhoto, text, validDate } from "@/services/review-input";
 import { createReview } from "@/services/reviews";
 
 /* Avaliação cadastrada à mão no painel — a que chegou por WhatsApp ou e-mail. Mesma tranca e
@@ -23,16 +23,15 @@ export async function POST(request: NextRequest) {
   const date = text(body.date);
   if (!validDate(date, new Date().toISOString().slice(0, 10))) return fail("Data inválida (ou no futuro).", 400);
 
-  const images = readImages(body, false);
-  if ("error" in images) return fail(images.error, 400);
+  const image = readPhoto(body, false);
+  if ("error" in image) return fail(image.error, 400);
 
   try {
     await createReview({
       ...read.fields,
       invite: "manual",
       /* sem "keep" na criação, então o que sobra é base64 ou nada */
-      photo: images.photo === "keep" ? null : images.photo,
-      shots: images.shots.filter((shot): shot is string => typeof shot === "string"),
+      photo: image.photo === "keep" ? null : image.photo,
       date,
       status: body.publish === true ? "approved" : "pending",
     });

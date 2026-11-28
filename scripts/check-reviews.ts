@@ -6,7 +6,7 @@ import { LIMITS, bestByProject, formatMonth, isJpegBase64, ratingMark, reviewIma
 /* o segredo é lido na hora de assinar, não no import — daí dá pra plantá-lo aqui embaixo */
 import { inviteId, inviteLink, signInvite, verifyInvite } from "../src/services/invite.ts";
 import { COOKIE_PATH, credentialsOk, newSession, validSession } from "../src/services/admin.ts";
-import { readFields, readImages, validDate } from "../src/services/review-input.ts";
+import { readFields, readPhoto, validDate } from "../src/services/review-input.ts";
 
 process.env.REVIEW_SECRET ??= "segredo-de-teste";
 process.env.ADMIN_PASSWORD ??= "senha-de-teste";
@@ -20,7 +20,6 @@ const review = (id: number, track: Review["track"], rating: number): Review => (
   comment: "ok",
   project: null,
   photo: false,
-  shots: 0,
   month: "2026-10",
   version: 1,
 });
@@ -78,10 +77,8 @@ assert.equal(
   "avaliacao sem projeto nao carrega o parametro vazio",
 );
 
-// imagem: sem indice e a foto do cliente, com indice e a enesima foto do projeto
 // a versão vai na URL: editar no painel troca o endereço e fura o cache de um ano da rota
 assert.equal(reviewImage({ id: 7, version: 1 }), "/api/reviews/7/image?v=1");
-assert.equal(reviewImage({ id: 7, version: 2 }, 0), "/api/reviews/7/image?v=2&i=0");
 
 // imagem: so passa base64 que comeca com a assinatura de JPEG (bytes FF D8 FF), dentro do teto
 const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(9, 7)]).toString("base64");
@@ -125,9 +122,8 @@ assert.ok("fields" in lido && lido.fields.name === "Ana" && lido.fields.company 
 assert.ok("error" in readFields({ name: "Ana", track: "web", rating: 6 }, pt), "nota fora de 1..5");
 assert.ok("error" in readFields({ name: "", track: "web", rating: 5 }, pt), "nome vazio");
 
-// imagens do painel: "manter" só existe na edição — no cadastro não há o que manter
-const shot = "/9j/AAAA";
-assert.deepEqual(readImages({ photo: "keep", shots: [{ keep: 1 }, shot] }, true), { photo: "keep", shots: [1, shot] });
-assert.ok("error" in readImages({ photo: null, shots: [{ keep: 0 }] }, false), "keep no cadastro");
-assert.deepEqual(readImages({ photo: "keep", shots: [] }, false), { error: "Não consegui ler a foto do cliente." });
-assert.ok("error" in readImages({ shots: [shot, shot, shot, shot] }, true), "mais de 3 fotos");
+// foto do painel: "manter" só existe na edição — no cadastro não há o que manter
+assert.deepEqual(readPhoto({ photo: "keep" }, true), { photo: "keep" });
+assert.deepEqual(readPhoto({ photo: "keep" }, false), { error: "Não consegui ler a foto do cliente." });
+assert.deepEqual(readPhoto({ photo: "/9j/AAAA" }, false), { photo: "/9j/AAAA" });
+assert.deepEqual(readPhoto({}, false), { photo: null });

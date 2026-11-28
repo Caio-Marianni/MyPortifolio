@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SquaresFourIcon, WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  CalendarDotsIcon,
+  ChartBarIcon,
+  CurrencyCircleDollarIcon,
+  FileTextIcon,
+  HammerIcon,
+  KeyIcon,
+  SquaresFourIcon,
+  StarIcon,
+  WhatsappLogoIcon,
+} from "@phosphor-icons/react/ssr";
 import { ActionNotice } from "@/components/admin/action-notice";
 import { Badge } from "@/components/admin/badge";
 import { FormError } from "@/components/admin/fields";
 import { PageHeader } from "@/components/admin/page-header";
 import { ReceiveForm } from "@/components/admin/receive-form";
-import { Stat } from "@/components/admin/stat";
-import { BUTTON, CARD, CARD_TITLE, FOCUS, NUM } from "@/components/ui/styles";
+import { BUTTON, FOCUS, NUM, ROW_FOCUS, rowIn } from "@/components/ui/styles";
 import { requireAdmin } from "@/services/admin-session";
 import { whatsappLink } from "@/services/clients";
 import { br, longDate, monthLabel, monthName, relativeDays, todayInBrazil } from "@/services/dates";
@@ -18,21 +28,79 @@ import { chargeMessage, getOverview, type Due } from "@/services/overview";
 import { reportMonth } from "@/services/reports";
 import { receivePayment, receivePlan } from "./clientes/[id]/actions";
 
-/* Visão geral: o dinheiro do mês em quatro números e, embaixo, só o que pede ação — cobrar,
-   mandar, renovar, responder. O que está em dia não aparece. Vencimento se resolve aqui mesmo:
-   "Recebi" grava e volta pra cá, "Cobrar" abre o WhatsApp com a mensagem pronta. */
+/* Visão geral: o dinheiro do mês numa faixa de quatro números e, embaixo, só o que pede ação —
+   cobrar, mandar, renovar, responder. O que está em dia não aparece. Vencimento se resolve aqui
+   mesmo: "Recebi" grava e volta pra cá, "Cobrar" abre o WhatsApp com a mensagem pronta.
+   Mesma linguagem das listas do painel: título com a contagem sobre uma linha fina, lista sem
+   caixa, fio colorido à esquerda no que pede você (vermelho é dinheiro ou prazo estourado; laranja,
+   a sua vez de agir) e um ícone por tipo de pendência, pra ler a lista de relance. */
 export const metadata: Metadata = { title: "Visão geral" };
 
-/** Uma linha da lista de pendências: o quê, de quem (o link pra resolver) e, ao lado, os
-    números e as ações — fora do link, que botão dentro de link não vale. */
-function Item({ href, children, aside }: { href: string; children: ReactNode; aside?: ReactNode }) {
+type Tone = "danger" | "accent";
+
+const BAR: Record<Tone, string> = {
+  danger: "bg-paper shadow-[inset_2px_0_0_rgb(var(--danger))]",
+  accent: "bg-paper shadow-[inset_2px_0_0_rgb(var(--accent))]",
+};
+
+/** Uma linha da lista de pendências: o ícone do tipo, o quê e de quem (o link pra resolver) e, ao
+    lado, os números e as ações — fora do link, que botão dentro de link não vale. */
+function Item({
+  href,
+  icon: Icon,
+  tone,
+  index,
+  children,
+  aside,
+}: {
+  href: string;
+  icon: PhosphorIcon;
+  tone?: Tone;
+  index: number;
+  children: ReactNode;
+  aside?: ReactNode;
+}) {
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 text-ui">
+    <li className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-ui ${tone ? BAR[tone] : ""} ${rowIn(index)}`}>
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink/10 bg-sheet ${tone === "danger" ? "text-danger" : "text-ink/55"}`}>
+        <Icon className="h-4 w-4" aria-hidden weight="bold" />
+      </span>
       <Link href={href} className={`min-w-0 flex-1 underline-offset-4 hover:underline ${FOCUS}`}>
         {children}
       </Link>
       {aside}
     </li>
+  );
+}
+
+/** Título de bloco com a contagem, sobre a mesma linha fina das abas das listas. */
+function BlockTitle({ title, count, alert = false }: { title: string; count: number; alert?: boolean }) {
+  return (
+    <h2 className="flex items-center gap-2 border-b border-ink/10 px-1 pb-3 text-ui font-semibold">
+      {title}
+      <span className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] font-normal leading-none ${NUM} ${alert && count > 0 ? "bg-danger text-surface" : "bg-ink/[0.07] text-ink/55"}`}>
+        {count}
+      </span>
+    </h2>
+  );
+}
+
+/** Um número da faixa do topo: rótulo pequeno em cima, valor grande embaixo. */
+function Figure({ label, value, alert = false, href }: { label: string; value: string; alert?: boolean; href?: string }) {
+  const body = (
+    <>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/55">{label}</span>
+      {/* escala com a tela: "R$ 12.500,00" precisa caber em meia largura de celular */}
+      <span className={`${NUM} whitespace-nowrap text-[clamp(20px,2.6vw,28px)] font-bold leading-none tracking-[-0.01em] ${alert ? "text-danger" : ""}`}>{value}</span>
+    </>
+  );
+  const box = "flex flex-col gap-2.5 bg-paper px-5 py-4";
+  return href ? (
+    <Link href={href} className={`${box} transition-colors hover:bg-paper-head ${ROW_FOCUS}`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }
 
@@ -45,10 +113,13 @@ function When({ iso, today, className = "" }: { iso: string; today: string; clas
   );
 }
 
-function DueItem({ due, late, today }: { due: Due; late: boolean; today: string }) {
+function DueItem({ due, late, today, index }: { due: Due; late: boolean; today: string; index: number }) {
   return (
     <Item
       href={`/admin/clientes/${due.clientId}`}
+      icon={late ? CurrencyCircleDollarIcon : CalendarDotsIcon}
+      tone={late ? "danger" : undefined}
+      index={index}
       aside={
         <>
           <span className={`${NUM} ${late ? "font-semibold text-danger" : "text-ink/70"}`}>{brl(due.amount)}</span>
@@ -99,13 +170,90 @@ export default async function VisaoGeralPage(props: Params) {
   }
 
   const reportsOf = reportMonth(today);
-  const actions =
-    data.overdue.length +
-    data.lateProjects.length +
-    data.awaitingSignature.length +
-    data.expiring.length +
-    (data.pendingReports ? 1 : 0) +
-    (data.pendingReviews ? 1 : 0);
+
+  /* Montada como lista antes do JSX: o índice de cada linha (a cascata de entrada) atravessa os
+     tipos, na ordem em que aparecem — `next()` conta na ordem em que a lista é montada. */
+  let row = 0;
+  const next = () => row++;
+  const needs: ReactNode[] = [
+    ...data.overdue.map((due) => <DueItem key={`overdue-${due.kind}-${due.refId}`} due={due} today={today} late index={next()} />),
+
+    ...data.lateProjects.map((project) => (
+      <Item
+        key={`project-${project.id}`}
+        href={`/admin/clientes/${project.clientId}#projeto-${project.id}`}
+        icon={HammerIcon}
+        tone="danger"
+        index={next()}
+        aside={
+          <>
+            <span className="text-ui text-danger">prazo passou</span>
+            <When iso={project.deadline} today={today} className="w-[88px] text-right text-danger" />
+          </>
+        }
+      >
+        <span className="font-semibold">{project.clientName}</span> <span className="text-ink/60">· {project.title}</span>
+      </Item>
+    )),
+
+    ...(data.pendingReports > 0
+      ? [
+          (
+            <Item key="reports" href="/admin/relatorios" icon={ChartBarIcon} tone="accent" index={next()} aside={<Badge tone="accent">{data.pendingReports}</Badge>}>
+              Relatórios de {monthLabel(reportsOf)} por enviar
+              {Number(today.slice(8)) < 3 && <span className="text-ink/55"> · números fecham dia 3</span>}
+            </Item>
+          ),
+        ]
+      : []),
+
+    ...data.awaitingSignature.map((doc) => (
+      <Item
+        key={`doc-${doc.id}`}
+        href={`/admin/documentos/${doc.id}`}
+        icon={FileTextIcon}
+        tone="accent"
+        index={next()}
+        aside={
+          <>
+            <span className="text-meta text-ink/55">aguardando assinatura</span>
+            {/* desde quando: o que diz se já é hora de cobrar a resposta */}
+            <When iso={doc.sentOn} today={today} className="w-[88px] text-right text-ink/55" />
+          </>
+        }
+      >
+        <span className="font-semibold">{doc.clientName}</span> <span className="text-ink/60">· {doc.title}</span>
+      </Item>
+    )),
+
+    ...data.expiring.map((account) => (
+      <Item
+        key={`account-${account.clientId}-${account.service}`}
+        href={`/admin/clientes/${account.clientId}?aba=contas`}
+        icon={KeyIcon}
+        tone={account.expiresOn < today ? "danger" : "accent"}
+        index={next()}
+        aside={
+          <span className={`text-ui ${account.expiresOn < today ? "text-danger" : "text-ink/70"}`}>
+            {account.expiresOn < today ? "venceu" : "renova"} <When iso={account.expiresOn} today={today} />
+          </span>
+        }
+      >
+        <span className="font-semibold">{account.clientName}</span> <span className="text-ink/60">· {account.service}</span>
+      </Item>
+    )),
+
+    ...(data.pendingReviews > 0
+      ? [
+          (
+            <Item key="reviews" href="/admin/avaliacoes?ver=pending" icon={StarIcon} tone="accent" index={next()} aside={<Badge tone="accent">{data.pendingReviews}</Badge>}>
+              {data.pendingReviews === 1 ? "Avaliação esperando" : "Avaliações esperando"} moderação
+            </Item>
+          ),
+        ]
+      : []),
+  ];
+  const actions = needs.length;
 
   return (
     <>
@@ -117,95 +265,37 @@ export default async function VisaoGeralPage(props: Params) {
         </div>
       )}
 
-      {/* quatro lado a lado só com folga: em 1024 o menu come a largura e o valor vazaria */}
-      <div className="mb-8 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-        <Stat label="Receita mensal (planos)" value={brl(data.monthly)} />
-        <Stat label={`Recebido em ${monthName(today.slice(0, 7))}`} value={brl(data.received)} />
-        <Stat label="Em atraso" value={brl(data.overdueAmount)} alert={data.overdueAmount > 0} />
-        <Stat label="Clientes ativos" value={String(data.activeClients)} />
+      {/* Os quatro números numa faixa só, divididos por fios — sem quatro caixas disputando o olho.
+          Quatro lado a lado só com folga: em 1024 o menu come a largura e o valor vazaria. */}
+      {/* os fios entre eles são o fundo aparecendo no `gap-px` */}
+      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink/10 bg-ink/10 xl:grid-cols-4">
+        <Figure label="Receita mensal (planos)" value={brl(data.monthly)} />
+        <Figure label={`Recebido em ${monthName(today.slice(0, 7))}`} value={brl(data.received)} />
+        <Figure label="Em atraso" value={brl(data.overdueAmount)} alert={data.overdueAmount > 0} href={data.overdueAmount > 0 ? "/admin/clientes?ver=atraso" : undefined} />
+        <Figure label="Clientes ativos" value={String(data.activeClients)} href="/admin/clientes" />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <section className={CARD}>
-          <h2 className={CARD_TITLE}>Precisa de você</h2>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <section>
+          <BlockTitle title="Precisa de você" count={actions} alert />
 
           {actions === 0 ? (
-            <p className="mt-4 text-ui text-ink/60">Tudo em dia.</p>
+            <p className="py-10 text-center text-ui text-ink/55">Tudo em dia.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-ink/10">
-              {data.overdue.map((due, i) => (
-                <DueItem key={`overdue-${i}`} due={due} today={today} late />
-              ))}
-
-              {data.lateProjects.map((project) => (
-                <Item
-                  key={`project-${project.id}`}
-                  href={`/admin/clientes/${project.clientId}#projeto-${project.id}`}
-                  aside={
-                    <>
-                      <span className="text-ui text-danger">prazo passou</span>
-                      <When iso={project.deadline} today={today} className="w-[88px] text-right text-danger" />
-                    </>
-                  }
-                >
-                  <span className="font-semibold">{project.clientName}</span> <span className="text-ink/60">· {project.title}</span>
-                </Item>
-              ))}
-
-              {data.pendingReports > 0 && (
-                <Item href="/admin/relatorios" aside={<Badge tone="accent">{data.pendingReports}</Badge>}>
-                  Relatórios de {monthLabel(reportsOf)} por enviar
-                  {Number(today.slice(8)) < 3 && <span className="text-ink/55"> · números fecham dia 3</span>}
-                </Item>
-              )}
-
-              {data.awaitingSignature.map((doc) => (
-                <Item
-                  key={`doc-${doc.id}`}
-                  href={`/admin/documentos/${doc.id}`}
-                  aside={
-                    <>
-                      <Badge tone="accent">Aguardando assinatura</Badge>
-                      {/* desde quando: o que diz se já é hora de cobrar a resposta */}
-                      <When iso={doc.sentOn} today={today} className="w-[88px] text-right text-ink/55" />
-                    </>
-                  }
-                >
-                  <span className="font-semibold">{doc.clientName}</span> <span className="text-ink/60">· {doc.title}</span>
-                </Item>
-              ))}
-
-              {data.expiring.map((account, i) => (
-                <Item
-                  key={`account-${i}`}
-                  href={`/admin/clientes/${account.clientId}?aba=contas`}
-                  aside={
-                    <span className="text-ui text-danger">
-                      {account.expiresOn < today ? "venceu" : "renova"} <When iso={account.expiresOn} today={today} />
-                    </span>
-                  }
-                >
-                  <span className="font-semibold">{account.clientName}</span> <span className="text-ink/60">· {account.service}</span>
-                </Item>
-              ))}
-
-              {data.pendingReviews > 0 && (
-                <Item href="/admin/avaliacoes?ver=pending" aside={<Badge tone="accent">{data.pendingReviews}</Badge>}>
-                  {data.pendingReviews === 1 ? "Avaliação esperando" : "Avaliações esperando"} moderação
-                </Item>
-              )}
+            <ul className="divide-y divide-ink/10 border-b border-ink/10">
+              {needs}
             </ul>
           )}
         </section>
 
-        <section className={CARD}>
-          <h2 className={CARD_TITLE}>Vence nos próximos 7 dias</h2>
+        <section>
+          <BlockTitle title="Vence nos próximos 7 dias" count={data.upcoming.length} />
           {data.upcoming.length === 0 ? (
-            <p className="mt-4 text-ui text-ink/60">Nada vencendo.</p>
+            <p className="py-10 text-center text-ui text-ink/55">Nada vencendo.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-ink/10">
+            <ul className="divide-y divide-ink/10 border-b border-ink/10">
               {data.upcoming.map((due, i) => (
-                <DueItem key={`upcoming-${i}`} due={due} today={today} late={false} />
+                <DueItem key={`upcoming-${i}`} due={due} today={today} late={false} index={i} />
               ))}
             </ul>
           )}

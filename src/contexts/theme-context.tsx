@@ -14,9 +14,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const STORAGE_KEY = "theme";
 
 /* Cor da barra do navegador no celular: espelha o `--surface` de cada tema no globals.css.
-   O layout já entrega as duas em <meta media="...">, o que resolve quem segue o sistema;
-   isto aqui é para quem escolheu o contrário do SO. */
-const BROWSER_CHROME: Record<Theme, string> = { light: "#F1ECE5", dark: "#121110" };
+   O layout entrega a do claro (o padrão); isto aqui é para quem escolheu escuro. */
+const BROWSER_CHROME: Record<Theme, string> = { light: "#F1ECE5", dark: "#17171A" };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
@@ -41,22 +40,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", BROWSER_CHROME[theme]));
   }, [theme, mounted]);
-
-  /* Sem preferência salva o site segue o SO — inclusive quando ele muda com a página aberta
-     (agendamento noturno do celular). Com preferência salva, ela manda: por isso o storage
-     só é escrito no clique, nunca no efeito acima. Gravar o valor do sistema no primeiro
-     load transformaria todo visitante num override e mataria este listener. */
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      try {
-        if (localStorage.getItem(STORAGE_KEY)) return;
-      } catch {}
-      setTheme(query.matches ? "dark" : "light");
-    };
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
 
   /* Sem o memo, `value` é objeto novo a cada render e toda a árvore re-renderiza a cada
      tecla digitada no formulário de contato. */

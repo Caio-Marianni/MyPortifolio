@@ -61,7 +61,7 @@ export const BUTTON_DANGER = `${PANEL_BUTTON} border border-danger/40 bg-sheet t
 /* Ação de linha só com ícone — editar, excluir, desfazer, copiar: quadrado de 36px, discreto até o
    hover, para dez itens numa ficha não virarem vinte botões disputando o olho. Sempre com
    `aria-label` e `title` (IconLink, CopyButton). O de perigo só fica vermelho no hover. */
-const ICON_BUTTON_BASE = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink/50 transition-colors ${FOCUS}`;
+const ICON_BUTTON_BASE = `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink/50 transition-[color,background-color,opacity] duration-200 ${FOCUS}`;
 export const ICON_BUTTON = `${ICON_BUTTON_BASE} hover:bg-ink/[0.07] hover:text-ink`;
 export const ICON_BUTTON_DANGER = `${ICON_BUTTON_BASE} hover:bg-danger/10 hover:text-danger`;
 
@@ -90,13 +90,27 @@ const STAGGER = [
 ];
 export const rise = (i: number) => `animate-rise motion-reduce:animate-none ${STAGGER[Math.min(i, STAGGER.length - 1)]}`;
 
-/* Lista em forma de tabela do painel (clientes, relatórios): um cartão de canto arredondado com
-   fio fino. As linhas são da cor da folha (branco no claro); o cabeçalho e o rodapé (total) são o
-   creme dos cards, com um fio entre eles e as linhas — dois tons, então nada se mistura. Rótulos
-   pequenos em caixa alta, na fonte do texto. As colunas vêm de quem usa. */
-export const TABLE = "overflow-hidden rounded-xl border border-ink/10 bg-sheet shadow-[0_1px_3px_rgb(0_0_0/0.05)]";
+/* O mesmo para as linhas das listas do painel ao trocar de aba (ListTabs), mais curto e rápido:
+   30ms entre linhas, e da décima em diante entram juntas. Quem usa remonta a lista pela chave do
+   filtro, então salvar/publicar (mesma aba) não reanima nada. */
+const ROW_STAGGER = [
+  "[animation-delay:0ms]",
+  "[animation-delay:30ms]",
+  "[animation-delay:60ms]",
+  "[animation-delay:90ms]",
+  "[animation-delay:120ms]",
+  "[animation-delay:150ms]",
+  "[animation-delay:180ms]",
+  "[animation-delay:210ms]",
+  "[animation-delay:240ms]",
+  "[animation-delay:270ms]",
+];
+export const rowIn = (i: number) => `animate-row-in motion-reduce:animate-none ${ROW_STAGGER[Math.min(i, ROW_STAGGER.length - 1)]}`;
+
+/* Cabeçalho das listas em tabela do painel (clientes, documentos, relatórios), que encostam na
+   linha das abas sem caixa em volta: a faixa creme sobre as linhas brancas, rótulos pequenos em
+   caixa alta. As colunas vêm de quem usa. */
 export const TABLE_HEAD = "border-b border-ink/10 bg-paper px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink/55";
-export const TABLE_FOOT = "border-t border-ink/10 bg-paper px-5 py-3 text-ui";
 
 /** Item dentro de um bloco da ficha (plano, projeto, conta): um cartão na cor da folha sobre o
     creme do bloco, para cada item se separar do vizinho; ganha sombra no hover. `scroll-mt-24`:

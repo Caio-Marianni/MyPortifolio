@@ -2,11 +2,11 @@
 
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowUpRightIcon, CameraIcon, CheckIcon, ImageSquareIcon, StarIcon, UserIcon, XIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon, CameraIcon, CheckIcon, StarIcon, UserIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { RATING_FONT } from "@/components/ui/brand-marks";
 import { CONTACT_3D, FOCUS } from "@/components/ui/styles";
 import { LIMITS, TRACKS, TRACK_LABEL, type Track } from "@/data/reviews";
-import { PHOTO_SIZE, SHOT_SIZE, preview, shrink } from "@/services/image";
+import { PHOTO_SIZE, preview, shrink } from "@/services/image";
 import { useLanguage } from "@/contexts/language-context";
 
 /* O formulário É o card da avaliação: foto, nome, canal, nota, texto e anexos ficam onde vão
@@ -98,7 +98,6 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
-  const [shots, setShots] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -110,12 +109,10 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
 
   const fail = (err: unknown, fallback: string) => setError(err instanceof Error && err.message ? err.message : fallback);
 
-  /* Um caminho só pros dois campos de imagem: muda o recorte, a medida e o teto. O
-     redimensionamento é no navegador — foto de celular sai de 4MB e chega em dezenas de KB. */
-  const process = async (file: File, square: boolean) => {
-    const [max, limit] = square ? [PHOTO_SIZE, LIMITS.photo] : [SHOT_SIZE, LIMITS.shot];
-    const data = await shrink(file, max, limit, square);
-    if (data.length > limit) throw new Error(pt ? "Essa imagem é pesada demais." : "That image is too heavy.");
+  /* O redimensionamento é no navegador — foto de celular sai de 4MB e chega em dezenas de KB. */
+  const process = async (file: File) => {
+    const data = await shrink(file, PHOTO_SIZE, LIMITS.photo, true);
+    if (data.length > LIMITS.photo) throw new Error(pt ? "Essa imagem é pesada demais." : "That image is too heavy.");
     return data;
   };
 
@@ -123,25 +120,7 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
     setBusy(true);
     setError(null);
     try {
-      setPhoto(await process(files[0], true));
-    } catch (err) {
-      fail(err, pt ? "Não consegui ler essa imagem." : "Could not read that image.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const pickShots = async (files: FileList) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const room = LIMITS.shots - shots.length;
-      const novas = await Promise.all(
-        Array.from(files)
-          .slice(0, room)
-          .map((file) => process(file, false)),
-      );
-      setShots((prev) => [...prev, ...novas]);
+      setPhoto(await process(files[0]));
     } catch (err) {
       fail(err, pt ? "Não consegui ler essa imagem." : "Could not read that image.");
     } finally {
@@ -158,7 +137,7 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invite, token, name, company, track, project, rating, comment, photo, shots, website, lang: language }),
+        body: JSON.stringify({ invite, token, name, company, track, project, rating, comment, photo, website, lang: language }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -353,46 +332,6 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
             </p>
           )}
         </div>
-
-        {/* Mesma grade 4:3 que o card usa no site, com a célula vaga servindo de botão.
-            Só com convite: no formulário aberto a rota recusa foto do projeto. */}
-        {!open && (
-          <div className="flex flex-col gap-2">
-            <span className={LABEL}>
-              {pt ? "Fotos do projeto" : "Project photos"} <span className="font-normal normal-case tracking-normal text-ink/45">{pt ? "(opcional)" : "(optional)"}</span>
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {shots.map((shot, i) => (
-                <span key={shot.slice(-32)} className="relative aspect-[4/3] overflow-hidden rounded-md bg-white">
-                  <Image src={preview(shot)} alt="" fill unoptimized sizes="33vw" className="object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => setShots((prev) => prev.filter((_, at) => at !== i))}
-                    aria-label={pt ? `Remover foto ${i + 1}` : `Remove photo ${i + 1}`}
-                    className={`absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/75 text-white transition-colors hover:bg-black ${FOCUS}`}
-                  >
-                    <XIcon className="h-3.5 w-3.5" aria-hidden weight="bold" />
-                  </button>
-                </span>
-              ))}
-
-              {shots.length < LIMITS.shots && (
-                <PickerButton
-                  onPick={pickShots}
-                  multiple
-                  disabled={busy}
-                  label={pt ? "Adicionar fotos do projeto" : "Add project photos"}
-                  className="flex aspect-[4/3] flex-col items-center justify-center gap-1.5 rounded-md border border-dashed border-ink/25 bg-white/60 text-ink/60 transition-colors hover:border-ink/60 hover:text-ink peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
-                >
-                  <ImageSquareIcon className="h-5 w-5" aria-hidden weight="regular" />
-                  <span className="font-mono text-meta">
-                    {shots.length}/{LIMITS.shots}
-                  </span>
-                </PickerButton>
-              )}
-            </div>
-          </div>
-        )}
       </div>
 
       {busy && <p className="text-meta text-ink/60">{pt ? "Preparando a imagem..." : "Preparing image..."}</p>}

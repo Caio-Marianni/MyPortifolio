@@ -185,16 +185,28 @@ export function SheetFooter({ id, title, text, children }: { id: string; title: 
     como uma cortina. A folha ganha cantos arredondados e sombra embaixo para ler como peça por cima.
     Tem que caber na altura da tela, senão a parte de cima dele nunca aparece.
     `noContact`: sem a barra de contato do celular, pelo mesmo motivo da tarja. */
-export function TarjaSheet({ children, footer, noContact }: { children: ReactNode; footer?: ReactNode; noContact?: boolean }) {
+export function TarjaSheet({
+  children,
+  footer,
+  noContact,
+  className = "",
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  noContact?: boolean;
+  /** na peça inteira (folha, barra e rodapé): a intro do celular da home a faz subir */
+  className?: string;
+}) {
   const { language } = useLanguage();
   const whatsapp = useWhatsapp();
 
   return (
     /* é a tarja que faz sombra nela, para baixo no celular e para a direita no desktop */
     /* Na troca de página a folha antiga some rápido e a nova sobe, enquanto a tarja fica parada.
-       Classes em globals.css (".sheet-*"). */
-    <ViewTransition enter="sheet-in" exit="sheet-out" default="none">
-      <div className="flex min-w-0 flex-1 flex-col">
+       Classes em globals.css (".sheet-*"). Na troca de idioma (tipo "lang", LangSwitch) não: é a
+       mesma página, e a cortina só faria o texto piscar. */
+    <ViewTransition enter={{ lang: "none", default: "sheet-in" }} exit={{ lang: "none", default: "sheet-out" }} default="none">
+      <div className={`flex min-w-0 flex-1 flex-col ${className}`}>
         {/* No celular a folha sobe 24px sobre a tarja, com os cantos de cima arredondados (o pb-12 da
           tarja deixa a folga): na primeira tela ela já aparece como uma peça por cima, convidando a
           rolar, e repete o gesto do rodapé revelado. Lá ela precisa ficar acima da tarja (z-[15]).

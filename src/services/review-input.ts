@@ -60,30 +60,13 @@ export function validDate(value: string, today: string): boolean {
 
 /** Foto do cliente: manter a que está ("keep", só na edição), tirar (`null`) ou trocar (base64 cru). */
 export type PhotoEdit = "keep" | string | null;
-/** Foto do projeto: número é a que já estava, pelo índice atual (só na edição); texto é nova, em base64. */
-export type ShotEdit = number | string;
-
-/** Imagens que chegam do painel — na edição (`allowKeep`) dá pra manter as que já estão; na
-    criação tudo é novo. O tamanho de cada uma é o mesmo teto do formulário do contratante. */
-export function readImages(
-  body: Record<string, unknown>,
-  allowKeep: boolean,
-): { photo: PhotoEdit; shots: ShotEdit[] } | { error: string } {
+/** A foto do cliente que chega do painel — na edição (`allowKeep`) dá pra manter a que está; na
+    criação ela é nova ou nenhuma. O teto é o mesmo do formulário do contratante. */
+export function readPhoto(body: Record<string, unknown>, allowKeep: boolean): { photo: PhotoEdit } | { error: string } {
   const photo: PhotoEdit = allowKeep && body.photo === "keep" ? "keep" : text(body.photo) || null;
   /* "keep" sem `allowKeep` cai aqui como texto qualquer — e texto que não é JPEG é recusado */
   if (photo !== null && !(allowKeep && photo === "keep") && !isJpegBase64(photo, LIMITS.photo)) {
     return { error: "Não consegui ler a foto do cliente." };
   }
-
-  if (!Array.isArray(body.shots) || body.shots.length > LIMITS.shots) {
-    return { error: `No máximo ${LIMITS.shots} fotos do projeto.` };
-  }
-  const shots: ShotEdit[] = [];
-  for (const shot of body.shots as unknown[]) {
-    const keep = allowKeep && shot && typeof shot === "object" ? Number((shot as { keep?: unknown }).keep) : NaN;
-    if (Number.isInteger(keep) && keep >= 0 && keep < LIMITS.shots) shots.push(keep);
-    else if (isJpegBase64(text(shot), LIMITS.shot)) shots.push(text(shot));
-    else return { error: "Não consegui ler uma das fotos do projeto." };
-  }
-  return { photo, shots };
+  return { photo };
 }

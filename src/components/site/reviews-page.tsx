@@ -4,13 +4,14 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon, PencilLineIcon, XIcon } from "@phosphor-icons/react/ssr";
-import { RATING_FONT, Stars } from "@/components/ui/brand-marks";
+import { RATING_FONT, Score, Stars } from "@/components/ui/brand-marks";
 import { CARD_TITLE, CONTACT_3D, FOCUS, ON_CHROME_FOCUS, rise, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE, toggleKey } from "@/components/ui/styles";
-import { ReviewPhoto, ReviewShots } from "@/components/reviews/review-photo";
+import { ReviewPhoto } from "@/components/reviews/review-photo";
 import { Quote } from "@/components/site/quote";
 import { MarkBackdrop, SheetFooter, Tarja, TarjaSheet } from "@/components/site/tarja";
 import { ReviewForm } from "@/components/reviews/review-form";
-import { useCountUp } from "@/hooks/use-count-up";
+import { usePlayOnce } from "@/hooks/use-play-once";
+import { useUrlFilter } from "@/hooks/use-url-filter";
 import { useKeyClick } from "@/hooks/use-key-click";
 import { TRACKS, TRACK_LABEL, formatMonth, type Review, type ReviewSummary, type Track } from "@/data/reviews";
 import { useLanguage } from "@/contexts/language-context";
@@ -104,7 +105,6 @@ function ReviewCard({ review, project, tag }: { review: Review; project?: Review
           : ""
       }`}
     >
-      <ReviewShots review={review} label={pt ? "Foto do projeto" : "Project photo"} compact />
     </Quote>
   );
 }
@@ -151,11 +151,16 @@ export function ReviewsPage({
 }) {
   const { language } = useLanguage();
   const pt = language === "pt";
-  const [filter, setFilter] = useState<Filter>("all");
+  const [urlTrack, setTrack] = useUrlFilter("track", TRACKS);
+  const filter: Filter = urlTrack ?? "all";
+  /* Entrada (nota, estrelas, cards em cascata) uma vez por carregamento: trocar o idioma remonta a
+     página. O filtro volta a ligar a cascata dos cards. */
+  const firstVisit = usePlayOnce("reviews");
+  const [riseCards, setRiseCards] = useState(firstVisit);
 
   const visible = filter === "all" ? reviews : reviews.filter((r) => r.track === filter);
   /* com foto anexada continua card: as miniaturas precisam do espaço */
-  const starOnly = (r: Review) => !r.comment.trim() && !r.shots;
+  const starOnly = (r: Review) => !r.comment.trim();
   const written = visible.filter((r) => !starOnly(r));
   const ratedOnly = visible.filter(starOnly);
   const projectOf = (r: Review) => (r.project !== null ? projects[r.project] : undefined);
@@ -165,9 +170,9 @@ export function ReviewsPage({
   const keyClick = useKeyClick();
   const toggle = (track: Track) => {
     keyClick();
-    setFilter((current) => (current === track ? "all" : track));
+    setRiseCards(true);
+    setTrack(filter === track ? null : track);
   };
-  const score = useCountUp<HTMLSpanElement>(summary.overall.avg, 1);
   /* rostos de quem mandou foto, empilhados ao lado da contagem — no máximo quatro cabem na coluna */
   const faces = reviews.filter((r) => r.photo).slice(0, 4);
   /* o formulário aberto num <dialog> nativo: foco preso, Esc fecha e o fundo escurece sem código */
@@ -185,11 +190,9 @@ export function ReviewsPage({
               tem 344px úteis, daí os 171px. `justify-between` absorve a sobra do arredondamento. */}
           {/* Do sm ao lg a tarja é o topo da página em largura cheia e o corpo bate no teto de 240px:
               esticar até a borda deixava um buraco entre número e estrelas. Lá tudo encosta à esquerda. */}
-          <p className="flex items-end justify-between text-[min(calc((100vw-40px)/2.01),240px)] sm:justify-start sm:gap-[0.12em] lg:justify-between lg:gap-0 lg:text-[171px]">
+          <p className={`${firstVisit ? "" : "[&_.animate-star-fill]:animate-none"} flex items-end justify-between text-[min(calc((100vw-40px)/2.01),240px)] sm:justify-start sm:gap-[0.12em] lg:justify-between lg:gap-0 lg:text-[171px]`}>
             {/* conta de 0.0 até a nota ao abrir; as estrelas enchem junto */}
-            <span ref={score} className={`${RATING_FONT} font-bold leading-[0.8] tracking-[-0.04em] tabular-nums`}>
-              {summary.overall.avg.toFixed(1)}
-            </span>
+            <Score value={summary.overall.avg} still={!firstVisit} className={`${RATING_FONT} font-bold leading-[0.8] tracking-[-0.04em] tabular-nums`} />
             <span className="flex flex-col items-start gap-[0.04em] pb-[0.03em]">
               <span className="ml-1 flex items-center gap-1.5 text-meta text-chrome-ink/55">
                 <span className="flex -space-x-1.5" aria-hidden>
@@ -279,7 +282,7 @@ export function ReviewsPage({
               linha. Aqui cada card ocupa só a altura que tem, e todos têm o mesmo peso. */}
             <div className="gap-4 pt-6 md:columns-2">
               {written.map((review, i) => (
-                <div key={review.id} className={`mb-4 break-inside-avoid ${rise(i)}`}>
+                <div key={review.id} className={`mb-4 break-inside-avoid ${riseCards ? rise(i) : ""}`}>
                   <ReviewCard review={review} project={projectOf(review)} tag={tagOf(review)} />
                 </div>
               ))}
@@ -293,7 +296,7 @@ export function ReviewsPage({
                     a linha ficava estreita demais e o mês quebrava em dois */}
                 <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
                   {ratedOnly.map((review, i) => (
-                    <StarOnlyRow key={review.id} review={review} project={projectOf(review)} tag={tagOf(review)} className={rise(written.length + i)} />
+                    <StarOnlyRow key={review.id} review={review} project={projectOf(review)} tag={tagOf(review)} className={riseCards ? rise(written.length + i) : undefined} />
                   ))}
                 </ul>
               </>

@@ -6,7 +6,7 @@ import { ICON_BUTTON } from "@/components/ui/styles";
 
 /** Topo de cada tela do painel, numa linha só: ícone (cheio, como o da aba do trilho) e título,
     uma barrinha e uma frase curta (`description`: a data, a situação do cliente, o que a tela
-    é). À direita as ações: o filtro da lista (FilterMenu) e a de criar algo em verde (BUTTON_ADD). `icon` é o mesmo do trilho, pra tela e menu se
+    é). À direita as ações, com a de criar algo em verde (BUTTON_ADD); o filtro da lista vem logo abaixo, em abas (ListTabs). `icon` é o mesmo do trilho, pra tela e menu se
     reconhecerem; as telas de dentro (ficha, documento) usam `back`, a seta pra tela de cima, e
     `leading` no lugar do ícone (a logo do cliente na ficha). `subtitle` é a linha miúda embaixo do
     título (o site do cliente).

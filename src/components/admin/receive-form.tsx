@@ -34,7 +34,7 @@ export function ReceiveForm({
         {label}
       </SubmitButton>
       {/* aberto, o link sai e fica o campo no lugar dele */}
-      <details className="group">
+      <details className="details-smooth group">
         <summary className={`cursor-pointer list-none rounded text-meta text-ink/55 underline decoration-ink/25 underline-offset-4 hover:text-ink group-open:hidden [&::-webkit-details-marker]:hidden ${FOCUS}`}>
           outra data
         </summary>

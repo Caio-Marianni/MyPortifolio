@@ -26,8 +26,10 @@ export default async function PainelLayout({ children }: { children: ReactNode }
        aparece, e a aba da tela atual (AdminNav), branca, cobre a emenda e se funde com a folha.
        `data-page` pinta de preto o bounce do celular (globals.css). */
     <div className="painel relative isolate flex min-h-screen flex-col bg-rail font-inter text-ink lg:flex-row">
-      {/* o grão do site sobre o laranja; `fixed` pra cobrir a tela inteira enquanto ela rola */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[url('/assets/images/noise.webp')] opacity-[0.16] mix-blend-screen" />
+      {/* o grão do site sobre o laranja; `fixed` pra cobrir a tela inteira enquanto ela rola.
+          `overlay` e não `screen`: escurece e clareia os pontos, então o grão aparece sem lavar o
+          laranja de branco */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-[url('/assets/images/noise.webp')] opacity-80 mix-blend-overlay" />
       <AdminNav />
       <main
         data-page="painel"

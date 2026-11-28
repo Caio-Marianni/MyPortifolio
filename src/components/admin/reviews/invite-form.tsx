@@ -1,6 +1,6 @@
 import { WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import { CopyField } from "@/components/admin/copy-field";
-import { BUTTON, BUTTON_SOLID, CARD, CARD_TITLE, FIELD, LABEL } from "@/components/ui/styles";
+import { BUTTON, BUTTON_SOLID, FIELD, LABEL } from "@/components/ui/styles";
 import { allProjects } from "@/data/projects";
 import { LIMITS, TRACKS, TRACK_LABEL, type Track } from "@/data/reviews";
 
@@ -29,11 +29,11 @@ export function InviteForm({
     `Leva menos de um minuto — já deixei seus dados preenchidos, você só escolhe a nota e escreve duas linhas: ${link}`;
 
   return (
-    <section className={`${CARD} mb-8`}>
-      <h2 className={CARD_TITLE}>Novo convite</h2>
-
-      <form method="GET" action={page} className="mt-5 flex flex-col gap-5">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    /* Mora numa janela (Modal, `?convidar`); o campo escondido a mantém aberta com o link pronto. */
+    <div>
+      <form method="GET" action={page} className="flex flex-col gap-5">
+        <input type="hidden" name="convidar" value="" />
+        <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="n" className={LABEL}>
               Nome do cliente
@@ -103,6 +103,6 @@ export function InviteForm({
           </p>
         </div>
       )}
-    </section>
+    </div>
   );
 }

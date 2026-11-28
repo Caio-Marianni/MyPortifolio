@@ -12,7 +12,7 @@ import { requireAdmin } from "@/services/admin-session";
    Nada se marca aqui — Saúde e Dinheiro chegam do celular (/api/eventos), Trabalho é o painel. */
 export const metadata: Metadata = { title: "Placar" };
 
-const ICON = "h-6 w-6 md:h-7 md:w-7";
+const ICON = "h-7 w-7";
 
 /** Gasto: o anel enche conforme gasta, e esquenta perto do teto. */
 const moneyTone = (ratio: number) => (ratio >= 1 ? "stroke-danger" : ratio >= 0.8 ? "stroke-accent" : "stroke-ink/55");
@@ -41,12 +41,15 @@ export default async function PlacarPage() {
 
   const { health, work, money } = data;
   const spentRatio = money.spent / GOALS.spendingCap;
+  /* metas batidas até agora: treinos e entregas chegaram lá; o gasto ainda está abaixo do teto */
+  const met = [health.workouts >= GOALS.workouts, work.count >= GOALS.work, spentRatio < 1].filter(Boolean).length;
 
   return (
     <>
-      <PageHeader icon={TrophyIcon} title="Placar" description={`Semana de ${br(data.weekStart).slice(0, 5)}`} />
+      <PageHeader icon={TrophyIcon} title="Placar" description={`Semana de ${br(data.weekStart).slice(0, 5)} · ${met} de 3 metas em dia`} />
 
-      <div className="flex flex-col gap-4">
+      {/* três colunas lado a lado no desktop: a semana inteira cabe numa olhada */}
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         <ScoreArea
           icon={<BarbellIcon className={ICON} weight="bold" aria-hidden />}
           title="Saúde"

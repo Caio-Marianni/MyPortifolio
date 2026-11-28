@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, QrCodeIcon, SignOutIcon, SquaresFourIcon, StarIcon, TrophyIcon, UsersIcon } from "@phosphor-icons/react/ssr";
+import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, SignOutIcon, SquaresFourIcon, StarIcon, TrophyIcon, UsersIcon } from "@phosphor-icons/react/ssr";
 import { LogoMark, RATING_FONT } from "@/components/ui/brand-marks";
 import { ON_CHROME_FOCUS } from "@/components/ui/styles";
 import { ThemeSwitch } from "@/components/ui/switches";
@@ -28,45 +28,45 @@ const LINKS = [
    do "Ver site"; na faixa do celular seguem depois das outras. */
 const SITE_LINKS = [
   { href: "/admin/avaliacoes", label: "Avaliações", icon: StarIcon },
-  { href: "/admin/qr", label: "QR code", icon: QrCodeIcon },
 ];
 
 /* /admin é prefixo de tudo, então só vale exato; as outras valem também nas subpáginas */
 const isActive = (pathname: string, href: string) =>
   href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
-/* No trilho, um quadrado de 48px com o ícone no meio. `relative` põe o item acima da aba que
+/* No trilho, um quadrado de 56px com o ícone no meio. `relative` põe o item acima da aba que
    desliza (TAB). Só a cor anima — 150ms, o tempo da aba —, então texto e ícone escurecem
    enquanto a aba chega, em vez de antes dela. O fundo não anima: era o fundo em fade com os
    cantos trocando na hora que deixava a aba cinza no meio do caminho. */
-const ITEM = `relative flex shrink-0 items-center gap-3 px-3 py-2.5 text-ui transition-[color] duration-150 lg:h-12 lg:justify-center lg:px-0 lg:py-0 ${ON_CHROME_FOCUS}`;
+const ITEM = `relative flex shrink-0 items-center gap-3 px-3 py-2.5 text-ui transition-[color] duration-150 lg:h-14 lg:justify-center lg:px-0 lg:py-0 ${ON_CHROME_FOCUS}`;
 
 /* A tela atual: no celular, uma pílula branca com sombra na faixa; no desktop o fundo é a TAB. */
 const ACTIVE = "font-semibold text-ink max-lg:rounded-lg max-lg:bg-sheet max-lg:shadow-[0_6px_14px_-6px_rgb(0_0_0/0.6)]";
-const IDLE = "rounded-lg text-chrome-ink/65 hover:text-chrome-ink max-lg:hover:bg-chrome-ink/10";
+/* branco cheio também no item parado: esmaecido ele não passa no laranja vivo — o hover é o fundo */
+const IDLE = "rounded-lg text-rail-ink hover:bg-rail-ink/15";
 
 /* A aba do desktop é uma peça só, que desliza até a tela nova em vez de cada item acender o
    próprio fundo. Da cor da folha, vai do item até a borda direita do trilho, sem canto à direita,
    e encosta na folha: as duas viram uma peça só. Os dois cantos côncavos (`before` em cima,
-   `after` embaixo) são quadrados de 16px com um círculo transparente recortado — a curva que faz
+   `after` embaixo) são quadrados de 8px com um círculo transparente recortado — a curva que faz
    a aba "escorrer" para dentro da folha. A sombra vai só para a esquerda: para a direita ela
    cairia na folha e desenharia a emenda que a aba existe para esconder.
    Uma aba por grupo: a de cima mede do topo do menu, a das ferramentas do site, do pé. De um
    grupo pro outro ela não desliza — some de um e aparece no outro. */
 const TAB =
-  "pointer-events-none absolute left-3 right-0 hidden h-12 rounded-l-xl bg-sheet shadow-[-8px_6px_14px_-6px_rgb(0_0_0/0.6)] transition-transform duration-150 ease-out motion-reduce:transition-none lg:block " +
-  "before:absolute before:-top-4 before:right-0 before:h-4 before:w-4 before:content-[''] before:bg-[radial-gradient(circle_at_0_0,transparent_16px,rgb(var(--sheet))_16.5px)] " +
-  "after:absolute after:-bottom-4 after:right-0 after:h-4 after:w-4 after:content-[''] after:bg-[radial-gradient(circle_at_0_100%,transparent_16px,rgb(var(--sheet))_16.5px)]";
+  "pointer-events-none absolute left-2.5 right-0 hidden h-14 rounded-l-lg bg-sheet shadow-[-8px_6px_14px_-6px_rgb(0_0_0/0.6)] transition-transform duration-150 ease-out motion-reduce:transition-none lg:block " +
+  "before:absolute before:-top-2 before:right-0 before:h-2 before:w-2 before:content-[''] before:bg-[radial-gradient(circle_at_0_0,transparent_8px,rgb(var(--sheet))_8.5px)] " +
+  "after:absolute after:-bottom-2 after:right-0 after:h-2 after:w-2 after:content-[''] after:bg-[radial-gradient(circle_at_0_100%,transparent_8px,rgb(var(--sheet))_8.5px)]";
 
-/* Onde a aba para: item de 48px + 8px de vão = 56px por degrau. Classes inteiras porque o
+/* Onde a aba para: item de 56px + 8px de vão = 64px por degrau. Classes inteiras porque o
    Tailwind lê o código-fonte.
    ponytail: uma posição por item de cada grupo — tela nova no menu pede um degrau novo aqui. */
-const TAB_AT = ["translate-y-0", "translate-y-[56px]", "translate-y-[112px]", "translate-y-[168px]", "translate-y-[224px]"];
+const TAB_AT = ["translate-y-0", "translate-y-[64px]", "translate-y-[128px]", "translate-y-[192px]", "translate-y-[256px]"];
 /* as do pé contam de baixo pra cima: o último item encosta no fim do menu */
-const TAB_FROM_BOTTOM = ["translate-y-0", "-translate-y-[56px]"];
+const TAB_FROM_BOTTOM = ["translate-y-0"];
 
 /* ações do pé do trilho: só ícone, discretas até o hover */
-const FOOT = `flex h-10 w-10 items-center justify-center rounded-lg text-chrome-ink/60 transition-colors hover:bg-chrome-ink/10 hover:text-chrome-ink ${ON_CHROME_FOCUS}`;
+const FOOT = `flex h-10 w-10 items-center justify-center rounded-lg text-rail-ink transition-colors hover:bg-rail-ink/15 ${ON_CHROME_FOCUS}`;
 
 export function AdminNav() {
   const pathname = usePathname();
@@ -90,7 +90,7 @@ export function AdminNav() {
     /* `max-lg:pb-7` (+ o `pb-3` da lista, folga da sombra da pílula, que a rolagem de lado cortaria): a folha sobe 24px por cima da faixa no celular, então ela deixa a folga.
        Sem sombra nem fundo próprios: o laranja e o grão vêm do wrapper do layout, e no desktop a
        sombra da folha aparece por baixo do menu. */
-    <aside className="relative z-10 flex shrink-0 flex-col overflow-hidden text-chrome-ink max-lg:pb-7 lg:sticky lg:top-0 lg:h-screen lg:w-[84px]">
+    <aside className="relative z-10 flex shrink-0 flex-col overflow-hidden text-rail-ink max-lg:pb-7 lg:sticky lg:top-0 lg:h-screen lg:w-[84px]">
 
       <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-6 lg:justify-center lg:px-0 lg:pb-10 lg:pt-7">
         <Link href="/admin" title="Painel" className={`flex items-center gap-3 ${ON_CHROME_FOCUS}`}>
@@ -137,9 +137,7 @@ export function AdminNav() {
         <a href="/" target="_blank" rel="noopener noreferrer" title="Ver site" aria-label="Ver site (abre em outra aba)" className={FOOT}>
           <ArrowSquareOutIcon className="h-[18px] w-[18px]" aria-hidden weight="bold" />
         </a>
-        <span className={`${FOOT} text-[13.5px]`}>
-          <ThemeSwitch />
-        </span>
+        <ThemeSwitch className={`${FOOT} text-[13.5px]`} />
         <form action={logout} className="flex">
           <button type="submit" title="Sair" aria-label="Sair" className={FOOT}>
             <SignOutIcon className="h-[18px] w-[18px]" aria-hidden weight="bold" />

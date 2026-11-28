@@ -23,12 +23,14 @@ export function LangSwitch() {
       href={href}
       hrefLang={language === "pt" ? "en" : "pt-BR"}
       scroll={false}
+      /* "lang": a folha não faz a cortina de troca de página (TarjaSheet) — o conteúdo é o mesmo */
+      transitionTypes={["lang"]}
       /* a query vai junto na mão (o convite de avaliação vive nela): `useSearchParams` tiraria as
          páginas estáticas do HTML pronto */
       onClick={(event) => {
         if (!window.location.search) return;
         event.preventDefault();
-        router.push(href + window.location.search, { scroll: false });
+        router.push(href + window.location.search, { scroll: false, transitionTypes: ["lang"] });
       }}
       aria-label={language === "pt" ? "PT / EN: switch to English" : "PT / EN: mudar para português"}
       className="group -m-2 flex items-center gap-[0.5em] p-2 font-bold focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current"
@@ -49,7 +51,8 @@ export function LangSwitch() {
     visitante, então qualquer ícone escolhido em JS erraria no primeiro render e piscaria.
     O nome acessível não cita o tema atual pelo mesmo motivo: diz o que o clique faz, e vale
     nos dois sentidos. */
-export function ThemeSwitch() {
+/** `className` troca o visual padrão: no trilho do painel o botão é o quadrado inteiro, não só o ícone. */
+export function ThemeSwitch({ className }: { className?: string }) {
   const { toggleTheme } = useTheme();
   const { language } = useLanguage();
 
@@ -58,7 +61,10 @@ export function ThemeSwitch() {
       type="button"
       onClick={toggleTheme}
       aria-label={language === "pt" ? "Alternar tema claro e escuro" : "Toggle light and dark theme"}
-      className="opacity-50 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current"
+      className={
+        className ??
+        "opacity-50 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current"
+      }
     >
       <MoonIcon className="h-[1.35em] w-[1.35em] dark:hidden" aria-hidden weight="bold" />
       <SunIcon className="hidden h-[1.35em] w-[1.35em] dark:block" aria-hidden weight="bold" />

@@ -5,13 +5,14 @@ import { ActionNotice } from "@/components/admin/action-notice";
 import { ClientForm } from "@/components/admin/clients/client-form";
 import { ClientList } from "@/components/admin/clients/client-list";
 import { RememberView } from "@/components/admin/clients/remember-view";
+import { ListTabs } from "@/components/admin/list-tabs";
 import { PageHeader } from "@/components/admin/page-header";
-import { FilterMenu } from "@/components/admin/filter-menu";
 import { Modal } from "@/components/admin/modal";
 import { BUTTON_ADD } from "@/components/ui/styles";
 import { requireAdmin } from "@/services/admin-session";
 import { CLIENT_VIEWS, CLIENT_VIEW_LABEL, clientListHref, inView, listClients, type ClientView } from "@/services/clients";
 import { oneOf } from "@/services/form-input";
+import { brl } from "@/services/money";
 import { siteStatuses } from "@/services/monitor-store";
 
 /* Lista de clientes. A conta de cada um — planos, projetos, pagamentos — fica na ficha
@@ -48,12 +49,13 @@ export default async function ClientesPage(props: Params) {
   /* a lista como está (com o filtro): pra onde a janela de cadastro volta ao fechar */
   const here = clientListHref(view);
   const active = all.filter((client) => inView(client, "ativos")).length;
-  const late = all.filter((client) => client.overdue).length;
-  /* a frase do header: o que muda de um dia pro outro */
+  const monthly = all.reduce((sum, client) => sum + client.monthly, 0);
+  const overdue = all.reduce((sum, client) => sum + client.overdueAmount, 0);
+  /* a frase do header: os números da carteira inteira, que antes ficavam no rodapé da lista */
   const summary =
     all.length === 0
       ? "Nenhum cliente ainda."
-      : `${active} ${active === 1 ? "ativo" : "ativos"}${late ? ` · ${late} em atraso` : " · nada em atraso"}`;
+      : `${active} ${active === 1 ? "ativo" : "ativos"} · ${brl(monthly)}/mês · ${overdue ? `${brl(overdue)} em atraso` : "nada em atraso"}`;
   const views = CLIENT_VIEWS.map((value) => ({
     value,
     label: CLIENT_VIEW_LABEL[value],
@@ -62,14 +64,14 @@ export default async function ClientesPage(props: Params) {
   }));
 
   return (
-    <>
+    /* Mesmo arranjo das Avaliações: no desktop a tela cabe na janela e só as linhas rolam. */
+    <div className="lg:flex lg:h-[calc(100dvh-56px)] lg:flex-col">
       <PageHeader
         title="Clientes"
         icon={UsersIcon}
         description={summary}
         actions={
           <>
-            {all.length > 0 && <FilterMenu base={PAGE} current={view} options={views} />}
             {/* o botão fica no lugar com a janela aberta: nada no header mexe */}
             <Link href={`${here}${here.includes("?") ? "&" : "?"}novo`} scroll={false} className={BUTTON_ADD}>
               <PlusIcon className="h-4 w-4" aria-hidden weight="bold" />
@@ -78,6 +80,8 @@ export default async function ClientesPage(props: Params) {
           </>
         }
       />
+
+      {all.length > 0 && <ListTabs base={PAGE} current={view} options={views} />}
 
       {/* cadastro numa janela por cima da lista, em vez de um bloco que empurrava a página */}
       {searchParams.novo !== undefined && (
@@ -103,12 +107,12 @@ export default async function ClientesPage(props: Params) {
         </div>
       )}
 
-      {all.length > 0 && list.length === 0 && <p className="text-ui text-ink/60">{EMPTY_VIEW[view]}</p>}
+      {all.length > 0 && list.length === 0 && <p className="py-10 text-center text-ui text-ink/55">{EMPTY_VIEW[view]}</p>}
 
-      {list.length > 0 && <ClientList clients={list} statuses={statuses} />}
+      {list.length > 0 && <ClientList key={view} clients={list} statuses={statuses} />}
 
       <ActionNotice ok={searchParams.ok} closeHref={here} />
       <RememberView view={view} />
-    </>
+    </div>
   );
 }

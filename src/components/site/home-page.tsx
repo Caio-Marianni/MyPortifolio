@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { UsersIcon } from "@phosphor-icons/react/ssr";
-import { BrandedMark, Stars } from "@/components/ui/brand-marks";
+import { BrandedMark, Score, Stars } from "@/components/ui/brand-marks";
 import { useLanguage } from "@/contexts/language-context";
 import { useHappyClients, useRating } from "@/contexts/reviews-context";
 import { localePath } from "@/data/locale";
-import { useCountUp } from "@/hooks/use-count-up";
+import { usePlayOnce } from "@/hooks/use-play-once";
 import { useIntro } from "@/hooks/use-intro";
 import { usePointerShift } from "@/hooks/use-pointer-shift";
 import { ProjectShowcase } from "@/components/site/project-showcase";
@@ -65,9 +64,6 @@ function Portrait() {
   );
 }
 
-/* quando o nome e a nota começam a subir na intro: o `[animation-delay:950ms]` logo abaixo */
-const INTRO_CONTENT_MS = 950;
-
 export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
   const { language } = useLanguage();
   const pt = language === "pt";
@@ -75,17 +71,21 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
   const happy = useHappyClients();
   const whatsapp = useWhatsapp();
   useIntro();
-  /* Conta de 0.0 até a nota quando ela aparece: depois da intro, ou na hora se a intro já foi
-     vista. Só o efeito lê esse atraso, então o servidor sem `document` não muda o HTML.
-     ponytail: pular a intro no meio não adianta a contagem; ela só fica até 950ms atrasada. */
-  /* congelado no primeiro render: senão trocar o idioma depois da intro mudava o atraso e recontava */
-  const [countDelay] = useState(() => (typeof document !== "undefined" && document.documentElement.dataset.intro !== "off" ? INTRO_CONTENT_MS : 0));
-  const score = useCountUp<HTMLElement>(rating ? Number(rating.value) : 0, 1, 800, countDelay);
+  /* nota e estrelas contam uma vez só: trocar o idioma remonta a página */
+  const countRating = usePlayOnce("home-rating");
 
   return (
     <main data-page="home" className="theme-light flex min-h-screen flex-col bg-chrome font-inter text-ink lg:flex-row">
       <Tarja backdrop={<Portrait />}>
-        <div className="mt-56 animate-rise [animation-delay:950ms] motion-reduce:animate-none lg:mt-auto [[data-intro=off]_&]:animate-none">
+        {/* A tarja nunca anima na entrada: foto, nome e contatos já estão lá. Só a nota conta e as
+            estrelas enchem — junto com a folha subindo no celular, depois da capa abrir no desktop. */}
+        {/* intro do celular: a linha laranja risca o pé da tarja, onde a folha vai pousar (ela sobe
+            24px sobre a tarja, daí o bottom-6), e fica por baixo dela quando chega */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-6 hidden h-[3px] origin-left bg-accent max-lg:motion-safe:block max-lg:motion-safe:animate-faixa-line-x [[data-intro=off]_&]:hidden"
+        />
+        <div className="mt-56 lg:mt-auto">
           <h1 className="font-makaio text-[clamp(48px,20vw,112px)] font-black uppercase leading-[0.95] tracking-display">
             Caio
             <br />
@@ -95,13 +95,13 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           </h1>
           {rating && (
             /* as estrelas enchem junto com a contagem, empurradas pelo mesmo atraso da intro */
-            <p className="mt-4 text-ui [--reveal-offset:950ms] [[data-intro=off]_&]:[--reveal-offset:0ms]">
+            <p className={`mt-4 text-ui [--reveal-offset:450ms] lg:[--reveal-offset:950ms] [[data-intro=off]_&]:[--reveal-offset:0ms] ${countRating ? "" : "[&_.animate-star-fill]:animate-none"}`}>
               <Link href={localePath("/reviews", language)} className={`-my-1 inline-flex items-center gap-1.5 py-1 text-chrome-ink ${ON_CHROME_LINK}`}>
                 {/* Caixa de largura fixa: contando de 0.0 a 5.0 o número não empurra estrelas e clientes.
                     `tabular-nums` não resolve, a Inter carregada ignora o recurso; o valor mais largo
                     ("0.4") mede 1,66em, daí o piso de 1,7em. */}
-                <strong ref={score} className="inline-block min-w-[1.7em]">
-                  {rating.value}
+                <strong className="inline-block min-w-[1.7em]">
+                  <Score value={Number(rating.value)} still={!countRating} />
                 </strong>
                 <Stars count={rating.stars} shine reveal className="text-accent" />
                 {happy > 0 && (
@@ -120,6 +120,7 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           tela, então quando ele aparece a barra presa no pé da folha está logo acima — seriam dois
           laranjas iguais. */}
       <TarjaSheet
+        className="max-lg:motion-safe:animate-faixa-rise [[data-intro=off]_&]:animate-none"
         footer={
           <SheetFooter
             id="cta"
@@ -133,20 +134,21 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           </SheetFooter>
         }
       >
-        <div className="animate-rise [animation-delay:1020ms] motion-reduce:animate-none [[data-intro=off]_&]:animate-none">
+        {/* sobe atrás da capa só no desktop; no celular quem sobe é a folha inteira (intro acima) */}
+        <div className="lg:motion-safe:animate-rise lg:motion-safe:[animation-delay:1020ms] [[data-intro=off]_&]:animate-none">
           <ProjectShowcase reviews={reviews} language={language} />
           <ThumbStrip language={language} />
         </div>
       </TarjaSheet>
 
       {/* Intro "faixa partida", só CSS: a linha laranja risca a borda da tarja,
-          a capa preta se abre para a direita e revela a folha; nome e projetos sobem em seguida.
-          No celular a capa cobre a tela toda e desce. Fixa e sem clique: depois de aberta fica
-          fora da tela. Com movimento reduzido no sistema ela nem aparece.
+          a capa preta se abre para a direita e revela a folha; os projetos sobem em seguida.
+          Só no desktop, onde ela cobre só a folha. No celular a intro é outra, sem capa (a tarja fica
+          sempre à mostra): a linha risca o pé da tarja e a folha sobe por cima — ver o topo do <Tarja>. Fixa e sem clique: depois de aberta fica fora da tela. Com movimento reduzido no sistema ela nem aparece.
           Uma vez por sessão e pulável com clique/tecla/rolagem: `data-intro="off"` no <html>
           esconde a capa e tira o atraso do conteúdo — ver hooks/use-intro.ts. */}
       <div
-        className="pointer-events-none fixed inset-0 z-20 animate-faixa-open-y bg-chrome motion-reduce:hidden lg:left-[440px] lg:animate-faixa-open-x [[data-intro=off]_&]:hidden"
+        className="pointer-events-none fixed inset-0 z-20 bg-chrome motion-reduce:hidden max-lg:hidden lg:left-[440px] lg:animate-faixa-open-x [[data-intro=off]_&]:hidden"
         aria-hidden
       >
         <div className="absolute inset-y-0 left-0 hidden w-[3px] origin-top animate-faixa-line bg-accent lg:block" />
