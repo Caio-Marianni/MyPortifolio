@@ -9,6 +9,7 @@ import { InviteForm } from "@/components/admin/reviews/invite-form";
 import { ReviewCard } from "@/components/admin/reviews/review-card";
 import { ReviewEditor } from "@/components/admin/reviews/review-editor";
 import { BUTTON, BUTTON_ADD, rowIn } from "@/components/ui/styles";
+import { FormError } from "@/components/ui/form-error";
 import { TRACKS, type ReviewRecord, type Status, type Track } from "@/data/reviews";
 import { allProjects } from "@/data/projects";
 import { requireAdmin } from "@/services/admin-session";
@@ -97,11 +98,7 @@ export default async function AvaliacoesPage(props: Params) {
         ]}
       />
 
-      {erro && (
-        <p role="alert" className="text-ui text-danger">
-          {erro}
-        </p>
-      )}
+      <FormError message={erro} />
 
       {!erro && shown.length === 0 && (
         <p className="py-10 text-center text-ui text-ink/55">

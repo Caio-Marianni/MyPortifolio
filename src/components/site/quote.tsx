@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Stars } from "@/components/ui/brand-marks";
 import { ClampedQuote } from "@/components/ui/clamped-quote";
+import type { Language } from "@/data/locale";
 import { formatMonth, type Review } from "@/data/reviews";
 
 /* A citação do site, a mesma na home (projeto em destaque, índice) e no quadro de avaliações.
@@ -26,7 +27,7 @@ export function Quote({
   footer,
 }: {
   review: QuoteReview;
-  language: "pt" | "en";
+  language: Language;
   withStars?: boolean;
   /** corta o comentário longo em 6 linhas com "ler mais" */
   collapsible?: boolean;

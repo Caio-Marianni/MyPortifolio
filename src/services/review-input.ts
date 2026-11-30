@@ -2,6 +2,7 @@
    puro, que não conhece o alias `@/` */
 import { LIMITS, TRACKS, isJpegBase64, type Track } from "../data/reviews.ts";
 import { allProjects } from "../data/projects.ts";
+import { text, validDate } from "./form-input.ts";
 
 /* Leitura e validação dos campos de uma avaliação que vêm de fora — o envio do cliente
    (/api/reviews) e a edição no painel (/api/reviews/[id]) conferem as mesmas regras, então
@@ -9,8 +10,6 @@ import { allProjects } from "../data/projects.ts";
 
 /** Mensagem nos dois idiomas; quem chama escolhe qual sai. */
 export type Say = (pt: string, en: string) => string;
-
-export const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
 export interface ReviewFields {
   name: string;
@@ -48,14 +47,6 @@ export function readFields(body: Record<string, unknown>, t: Say): { fields: Rev
       project: allProjects.some((p) => p.id === projectId) ? projectId : null,
     },
   };
-}
-
-/** "YYYY-MM-DD" que existe no calendário e não está no futuro — `today` entra por parâmetro
-    pra conta ser testável. 2026-02-31 cai aqui: o Date rola pra março e a volta não bate. */
-export function validDate(value: string, today: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value && value <= today;
 }
 
 /** Foto do cliente: manter a que está ("keep", só na edição), tirar (`null`) ou trocar (base64 cru). */

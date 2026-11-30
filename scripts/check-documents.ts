@@ -2,7 +2,8 @@
    scripts/check-documents.ts` passa calado ou joga. */
 
 import assert from "node:assert/strict";
-import { documentValues, fillTemplate, parseBlocks, pendingFields, splitBold, splitFields } from "../src/services/documents.ts";
+import { documentValues } from "../src/services/documents.ts";
+import { fillTemplate, parseBlocks, pendingFields, splitBold, splitFields } from "../src/services/document-text.ts";
 import { STARTERS } from "../src/data/document-starters.ts";
 import type { Client } from "../src/services/clients.ts";
 import type { Payment } from "../src/services/payments.ts";

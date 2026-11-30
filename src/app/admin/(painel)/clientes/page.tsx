@@ -9,6 +9,7 @@ import { ListTabs } from "@/components/admin/list-tabs";
 import { PageHeader } from "@/components/admin/page-header";
 import { Modal } from "@/components/admin/modal";
 import { BUTTON_ADD } from "@/components/ui/styles";
+import { FormError } from "@/components/ui/form-error";
 import { requireAdmin } from "@/services/admin-session";
 import { CLIENT_VIEWS, CLIENT_VIEW_LABEL, clientListHref, inView, listClients, type ClientView } from "@/services/clients";
 import { oneOf } from "@/services/form-input";
@@ -90,11 +91,7 @@ export default async function ClientesPage(props: Params) {
         </Modal>
       )}
 
-      {clients === null && (
-        <p role="alert" className="text-ui text-danger">
-          Não consegui ler os clientes. As tabelas foram criadas? Rode `npm run migrate`.
-        </p>
-      )}
+      {clients === null && <FormError message="Não consegui ler os clientes. As tabelas foram criadas? Rode `npm run migrate`." />}
 
       {clients?.length === 0 && (
         <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-ink/15 px-6 py-16 text-center">

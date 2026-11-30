@@ -5,8 +5,6 @@ import { field, isEmail, tooLong } from "./form-input.ts";
 import { MONTHS_LATE, NEXT_DUE } from "./plans.ts";
 import { CLIENT_LIMITS, formatDocument, whatsappDigits } from "./client-format.ts";
 
-export * from "./client-format.ts";
-
 /* Clientes de web dev. Onde o site mora e quem é dono de cada conta ficam em "contas e acessos"
    (services/accounts.ts); dinheiro em planos, projetos e pagamentos. Senha não entra no banco. */
 

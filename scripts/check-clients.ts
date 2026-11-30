@@ -3,8 +3,8 @@
    calado ou joga. */
 
 import assert from "node:assert/strict";
-import { maskWhatsapp } from "../src/services/client-format.ts";
-import { formatDocument, formatWhatsapp, inView, initials, readClient, siteHost, whatsappDigits, type ClientRow } from "../src/services/clients.ts";
+import { maskWhatsapp, formatDocument, formatWhatsapp, initials, siteHost, whatsappDigits } from "../src/services/client-format.ts";
+import { inView, readClient, type ClientRow } from "../src/services/clients.ts";
 import { longDate, monthLabel, monthRange, previousMonth, relativeDays, todayInBrazil } from "../src/services/dates.ts";
 import { paidOn } from "../src/services/form-input.ts";
 import { moneyField, parseMoney } from "../src/services/money.ts";

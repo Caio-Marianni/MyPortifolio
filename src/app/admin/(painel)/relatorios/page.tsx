@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon, ChartBarIcon } from "@phosphor-icons/react/ssr";
 import { Badge } from "@/components/admin/badge";
-import { FormError } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { ListTabs } from "@/components/admin/list-tabs";
 import { PageHeader } from "@/components/admin/page-header";
 import { BUTTON, BUTTON_SOLID, ICON_BUTTON, NUM, TABLE_HEAD, rowIn } from "@/components/ui/styles";
@@ -105,11 +105,7 @@ export default async function RelatoriosPage(props: Params) {
         </div>
       )}
 
-      {queue === null && (
-        <p role="alert" className="text-ui text-danger">
-          Não consegui ler os relatórios. A tabela foi criada? Rode `npm run migrate`.
-        </p>
-      )}
+      {queue === null && <FormError message="Não consegui ler os relatórios. A tabela foi criada? Rode `npm run migrate`." />}
 
       {all.length > 0 && (
         <ListTabs

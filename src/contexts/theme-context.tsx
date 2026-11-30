@@ -41,8 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       .forEach((meta) => meta.setAttribute("content", BROWSER_CHROME[theme]));
   }, [theme, mounted]);
 
-  /* Sem o memo, `value` é objeto novo a cada render e toda a árvore re-renderiza a cada
-     tecla digitada no formulário de contato. */
+  /* Sem o memo, `value` é objeto novo a cada render e todo consumidor do tema re-renderiza junto. */
   const value = useMemo<ThemeContextType>(
     () => ({
       theme,

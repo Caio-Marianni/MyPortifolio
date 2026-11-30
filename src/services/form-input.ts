@@ -1,10 +1,20 @@
 /* caminho relativo com extensão: o `npm run check` roda isto no node puro, que não conhece o
    alias `@/` */
 import { todayInBrazil } from "./dates.ts";
-import { text, validDate } from "./review-input.ts";
 
-/* Leitura dos formulários do painel. A fronteira de confiança é a server action — o `required`
-   e o `maxLength` da tela são conforto, não tranca. */
+/* Leitura dos formulários do painel e das avaliações. A fronteira de confiança é a server action
+   (ou a rota da API) — o `required` e o `maxLength` da tela são conforto, não tranca. */
+
+/** Valor de fora (campo do formulário, corpo JSON) como texto aparado; o que não é texto vira "". */
+export const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+
+/** "YYYY-MM-DD" que existe no calendário e não está no futuro — `today` entra por parâmetro
+    pra conta ser testável. 2026-02-31 cai aqui: o Date rola pra março e a volta não bate. */
+export function validDate(value: string, today: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value && value <= today;
+}
 
 /** Campo do formulário como texto aparado; ausente vira "". */
 export const field = (form: FormData, key: string): string => text(form.get(key));

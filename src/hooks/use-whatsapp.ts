@@ -1,4 +1,4 @@
-import { WHATSAPP_URL } from "@/components/contact/contact-channels";
+import { WHATSAPP_URL } from "@/data/contact";
 import { useLanguage } from "@/contexts/language-context";
 
 /** link e rótulo do WhatsApp, com a mensagem pronta no idioma da página */

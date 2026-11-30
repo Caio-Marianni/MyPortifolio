@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FOCUS } from "@/components/ui/styles";
+import type { Language } from "@/data/locale";
 
 /* ponytail: "longo" pelo número de caracteres, não medindo a altura renderizada. Perto de 6
    linhas na coluna do card; trocar por medição (scrollHeight) se o corte errar muito. */
@@ -16,7 +17,7 @@ export function ClampedQuote({
   className,
 }: {
   text: string;
-  language: "pt" | "en";
+  language: Language;
   /** sem `clamp`, o comentário vai sempre inteiro */
   clamp?: "line-clamp-5" | "line-clamp-6";
   className: string;

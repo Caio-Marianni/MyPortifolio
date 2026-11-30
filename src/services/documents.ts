@@ -3,14 +3,12 @@ import { db } from "./db.ts";
 import { br, longDate, todayInBrazil } from "./dates.ts";
 import { field, oneOf, optionalDate, tooLong } from "./form-input.ts";
 import { brl } from "./money.ts";
-import { formatWhatsapp, getClient, type Client } from "./clients.ts";
+import { getClient, type Client } from "./clients.ts";
+import { formatWhatsapp } from "./client-format.ts";
 import { listClientPayments, type Payment } from "./payments.ts";
 import { getPlan, type Plan } from "./plans.ts";
 import { getProject, type Project } from "./projects.ts";
 import { fillTemplate } from "./document-text.ts";
-
-/* o texto em si (preencher, achar pendentes, quebrar em blocos) mora em document-text.ts */
-export { fillTemplate, parseBlocks, pendingFields, splitBold, splitFields, type Block } from "./document-text.ts";
 
 /* Propostas e contratos. O modelo tem {campos}; gerar um documento troca os campos pelos dados
    do cliente e do projeto ou plano, e daí em diante o texto é seu pra ajustar. Depois de

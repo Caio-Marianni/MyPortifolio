@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/services/admin-session";
-import { readFields, readPhoto, text, validDate } from "@/services/review-input";
+import { text, validDate } from "@/services/form-input";
+import { readFields, readPhoto } from "@/services/review-input";
 import { updateReview } from "@/services/reviews";
 
 /* Edição de avaliação pelo painel. Rota e não server action porque a foto nova viaja em

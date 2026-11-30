@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LIMITS, PUBLIC_INVITE, isJpegBase64 } from "@/data/reviews";
 import { verifyInvite } from "@/services/invite";
-import { readFields, text } from "@/services/review-input";
+import { text } from "@/services/form-input";
+import { readFields } from "@/services/review-input";
 import { notify } from "@/services/reminders";
 import { countRecent, createReview } from "@/services/reviews";
 

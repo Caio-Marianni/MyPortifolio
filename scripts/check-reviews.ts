@@ -6,7 +6,8 @@ import { LIMITS, bestByProject, formatMonth, isJpegBase64, ratingMark, reviewIma
 /* o segredo é lido na hora de assinar, não no import — daí dá pra plantá-lo aqui embaixo */
 import { inviteId, inviteLink, signInvite, verifyInvite } from "../src/services/invite.ts";
 import { COOKIE_PATH, credentialsOk, newSession, validSession } from "../src/services/admin.ts";
-import { readFields, readPhoto, validDate } from "../src/services/review-input.ts";
+import { validDate } from "../src/services/form-input.ts";
+import { readFields, readPhoto } from "../src/services/review-input.ts";
 
 process.env.REVIEW_SECRET ??= "segredo-de-teste";
 process.env.ADMIN_PASSWORD ??= "senha-de-teste";

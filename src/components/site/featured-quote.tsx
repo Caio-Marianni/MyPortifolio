@@ -1,6 +1,7 @@
 import { ReviewPhoto } from "@/components/reviews/review-photo";
 import { Stars } from "@/components/ui/brand-marks";
 import { ClampedQuote } from "@/components/ui/clamped-quote";
+import type { Language } from "@/data/locale";
 import { formatMonth, type Review } from "@/data/reviews";
 
 /* A avaliação dentro de um projeto em destaque. Separada da `Quote` porque aqui a ordem se
@@ -14,7 +15,7 @@ import { formatMonth, type Review } from "@/data/reviews";
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 const repeatsProject = (company: string, project: string) => normalize(company).includes(normalize(project));
 
-export function FeaturedQuote({ review, projectTitle, language }: { review: Review; projectTitle: string; language: "pt" | "en" }) {
+export function FeaturedQuote({ review, projectTitle, language }: { review: Review; projectTitle: string; language: Language }) {
   const pt = language === "pt";
   const company = review.company && !repeatsProject(review.company, projectTitle) ? review.company : null;
 

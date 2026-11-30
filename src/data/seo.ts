@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PROFILES } from "@/data/contact";
 import { localePath, type Language } from "@/data/locale";
 
 /* Título, descrição e endereços das páginas públicas nos dois idiomas, num lugar só: as rotas
@@ -109,14 +110,8 @@ export function homeJsonLd(language: Language) {
         image: `${SITE_URL}/caio-portrait.webp`,
         address: { "@type": "PostalAddress", addressCountry: "BR" },
         alumniOf: { "@type": "CollegeOrUniversity", name: "Pontifícia Universidade Católica de Goiás", url: "https://www.pucgoias.edu.br" },
-        /* os mesmos perfis da tarja (contact-channels e tarja.tsx) */
-        sameAs: [
-          "https://github.com/Caio-Marianni",
-          "https://www.linkedin.com/in/caio-marianni/",
-          "https://www.upwork.com/freelancers/~01e15c653dfbed2b29",
-          "https://contra.com/caio_marianni_amv4lse6/work",
-          "https://wellfound.com/u/caio-marianni-de-morais",
-        ],
+        /* os mesmos perfis da tarja (data/contact.ts); o e-mail não é perfil */
+        sameAs: PROFILES.filter((profile) => profile.href.startsWith("https://")).map((profile) => profile.href),
         knowsAbout: ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "PostgreSQL", "Tailwind CSS", "Web Development", "UI/UX Design", "Thumbnail Design"],
       },
     ],

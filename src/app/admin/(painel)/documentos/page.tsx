@@ -11,6 +11,7 @@ import { Modal } from "@/components/admin/modal";
 import { ModalActions } from "@/components/admin/modal-actions";
 import { PageHeader } from "@/components/admin/page-header";
 import { BUTTON, BUTTON_ADD, BUTTON_SOLID } from "@/components/ui/styles";
+import { FormError } from "@/components/ui/form-error";
 import { requireAdmin } from "@/services/admin-session";
 import { getClient, listClients } from "@/services/clients";
 import { DOC_STATUSES, DOC_STATUS_LABEL, listDocuments, listTemplates } from "@/services/documents";
@@ -152,11 +153,7 @@ export default async function DocumentosPage(props: Params) {
         </Modal>
       )}
 
-      {docs === null && (
-        <p role="alert" className="text-ui text-danger">
-          Não consegui ler os documentos. A tabela foi criada? Rode `npm run migrate`.
-        </p>
-      )}
+      {docs === null && <FormError message="Não consegui ler os documentos. A tabela foi criada? Rode `npm run migrate`." />}
 
       {docs !== null && shown.length === 0 && (
         <p className="py-10 text-center text-ui text-ink/55">

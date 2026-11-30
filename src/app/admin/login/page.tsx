@@ -5,6 +5,7 @@ import { MarkBackdrop } from "@/components/site/tarja";
 import { LogoMark, MONOGRAM, RATING_FONT } from "@/components/ui/brand-marks";
 import { BUTTON_SOLID, FIELD, LABEL } from "@/components/ui/styles";
 import { TarjaRelief } from "@/components/ui/tarja-relief";
+import { FormError } from "@/components/ui/form-error";
 import { MAX_TRIES, WINDOW_MINUTES } from "@/services/admin";
 import { isAdmin } from "@/services/admin-session";
 import { login } from "../actions";
@@ -68,11 +69,7 @@ export default async function LoginPage(props: Params) {
             <input type="password" id="password" name="password" required autoComplete="off" className={FIELD} />
           </div>
 
-          {erro && ERROS[erro] && (
-            <p role="alert" className="text-ui text-danger">
-              {ERROS[erro]}
-            </p>
-          )}
+          <FormError message={erro ? ERROS[erro] : undefined} />
 
           <button type="submit" className={`${BUTTON_SOLID} mt-1 w-full`}>
             Entrar

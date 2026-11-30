@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowUpRightIcon, CameraIcon, CheckIcon, StarIcon, UserIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { RATING_FONT } from "@/components/ui/brand-marks";
 import { CONTACT_3D, FOCUS } from "@/components/ui/styles";
+import { FormError } from "@/components/ui/form-error";
 import { LIMITS, TRACKS, TRACK_LABEL, type Track } from "@/data/reviews";
 import { PHOTO_SIZE, preview, shrink } from "@/services/image";
 import { useLanguage } from "@/contexts/language-context";
@@ -336,11 +337,7 @@ export function ReviewForm({ invite, token, name: initialName, company: initialC
 
       {busy && <p className="text-meta text-ink/60">{pt ? "Preparando a imagem..." : "Preparing image..."}</p>}
 
-      {error && (
-        <p role="alert" className="text-ui text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       {/* largura cheia no celular: o polegar acha o botão sem mirar. Ao lado, o que acontece depois
           do clique — a avaliação não vai ao ar sozinha. */}

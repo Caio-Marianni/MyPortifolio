@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BUTTON, FIELD, LABEL } from "@/components/ui/styles";
 import { PickerButton } from "@/components/reviews/review-form";
+import { FormError } from "@/components/ui/form-error";
 import { allProjects } from "@/data/projects";
 import { LIMITS, TRACKS, TRACK_LABEL, reviewImage, type ReviewRecord, type Track } from "@/data/reviews";
 import { PHOTO_SIZE, preview, shrink } from "@/services/image";
@@ -211,11 +212,7 @@ export function ReviewEditor({ review }: { review?: ReviewRecord }) {
 
       {busy && <p className="text-meta text-ink/60">Preparando a imagem...</p>}
 
-      {error && (
-        <p role="alert" className="text-ui text-danger">
-          {error}
-        </p>
-      )}
+      <FormError message={error} />
 
       {!review && (
         <label className="flex items-center gap-2.5 text-ui text-ink/70">

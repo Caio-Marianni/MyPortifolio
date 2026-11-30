@@ -44,10 +44,8 @@ const ricko = localFont({
   adjustFontFallback: "Arial",
 });
 
-/* Verificado no HTML servido: <link rel="preload" as="font"> sai para Inter e Makaio, não
-   para Ricko. Em build no Windows o manifesto de fontes do Next 14 sai vazio e os preloads
-   somem — bug de separador de caminho lá dentro, não daqui; no build Linux do deploy eles
-   voltam. Se o PageSpeed acusar fonte sem preload, olhar o SO do build antes deste arquivo. */
+/* Verificado no manifesto de fontes do build: <link rel="preload" as="font"> sai para Inter e
+   Makaio, não para Ricko. */
 const fontVariables = `${inter.variable} ${makaio.variable} ${ricko.variable}`;
 
 /* O padrão das páginas que não declaram os seus (painel, convite, relatório): os textos da home.

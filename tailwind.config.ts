@@ -91,17 +91,13 @@ const config: Config = {
         "faixa-rise": { from: { transform: "translateY(45svh)" }, to: { transform: "none" } },
         /* Painel. `flash`: o item que você acabou de salvar ou receber acende em laranja e apaga.
            Só sombra: a de dentro tinge o item por cima do fundo, a de fora estende o tom 8px sem
-           mexer no layout — e a cor de fundo do próprio item (o creme de um card) fica intacta.
-           `reveal-x`: a barra de recebido enchendo da esquerda (o mesmo recorte do star-fill).
-           `grow-x`: o fio de cada etapa acendendo, um depois do outro. */
+           mexer no layout — e a cor de fundo do próprio item (o creme de um card) fica intacta. */
         flash: {
           "0%, 35%": { boxShadow: "0 0 0 8px rgb(var(--accent) / 0.12), inset 0 0 0 100vmax rgb(var(--accent) / 0.12)" },
           "100%": { boxShadow: "0 0 0 8px transparent, inset 0 0 0 100vmax transparent" },
         },
-        "reveal-x": { from: { clipPath: "inset(0 100% 0 0)" }, to: { clipPath: "inset(0 0 0 0)" } },
+        /* a linha da intro do celular riscando da esquerda (faixa-line-x) */
         "grow-x": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
-        /* o aviso do painel (ActionNotice): aparece, fica e some. Só opacidade, que vale também
-           para quem pediu menos movimento; o `visibility` no fim tira ele do clique e do Tab. */
         /* a janela do painel (Modal) subindo de baixo ao abrir, e descendo ao fechar */
         "modal-in": {
           from: { opacity: "0", transform: "translateY(28px)" },
@@ -111,6 +107,8 @@ const config: Config = {
           from: { opacity: "1", transform: "none" },
           to: { opacity: "0", transform: "translateY(28px)" },
         },
+        /* o aviso do painel (ActionNotice): aparece, fica e some. Só opacidade, que vale também
+           para quem pediu menos movimento; o `visibility` no fim tira ele do clique e do Tab. */
         notice: {
           "0%": { opacity: "0" },
           "4%, 88%": { opacity: "1" },
@@ -135,8 +133,6 @@ const config: Config = {
         "faixa-line-x": "grow-x 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 900ms forwards",
         "faixa-rise": "faixa-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 450ms both",
         flash: "flash 1.8s ease-out",
-        "reveal-x": "reveal-x 800ms cubic-bezier(0.33, 1, 0.68, 1) 150ms both",
-        "grow-x": "grow-x 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
         notice: "notice 7s ease-out forwards",
         "modal-in": "modal-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
         /* 180ms: sair é mais rápido que entrar; `forwards` segura o fim até a janela sair de vez */

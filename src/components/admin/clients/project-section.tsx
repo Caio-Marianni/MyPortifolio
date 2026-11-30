@@ -1,7 +1,8 @@
 import { CalendarDotsIcon, CurrencyCircleDollarIcon, FlagIcon, KanbanIcon, MoneyIcon, NoteIcon, PencilSimpleIcon, PlusIcon, ScrollIcon, TagIcon, TrashIcon } from "@phosphor-icons/react/ssr";
 import { AddRow } from "@/components/admin/add-row";
 import { Badge } from "@/components/admin/badge";
-import { Field, FormError, Select, TextArea } from "@/components/admin/fields";
+import { Field, Select, TextArea } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { FormCard, FormCardDetails } from "@/components/admin/form-card";
 import { IconLink } from "@/components/admin/icon-link";
 import { ModalActions } from "@/components/admin/modal-actions";

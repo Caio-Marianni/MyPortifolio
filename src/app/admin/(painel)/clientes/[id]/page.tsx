@@ -17,7 +17,7 @@ import { sheetTab, tabHref } from "@/components/admin/clients/tabs";
 import { CopyButton } from "@/components/admin/copy-field";
 import { ClientDocuments } from "@/components/admin/documents/client-documents";
 import { Dropdown } from "@/components/admin/dropdown";
-import { FormError } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { IconLink } from "@/components/admin/icon-link";
 import { PageHeader } from "@/components/admin/page-header";
 import { SectionCard } from "@/components/admin/section-card";
@@ -25,17 +25,8 @@ import { Stat } from "@/components/admin/stat";
 import { BUTTON, BUTTON_ADD, FOCUS, ICON_BUTTON, MENU_ITEM } from "@/components/ui/styles";
 import { listAccounts, renewal } from "@/services/accounts";
 import { isAdmin, requireAdmin } from "@/services/admin-session";
-import {
-  CLIENT_VIEWS,
-  CLIENT_VIEW_COOKIE,
-  chargeMessage,
-  clientListHref,
-  getClient,
-  initials,
-  siteHost,
-  siteHref,
-  whatsappLink,
-} from "@/services/clients";
+import { CLIENT_VIEWS, clientListHref, getClient } from "@/services/clients";
+import { CLIENT_VIEW_COOKIE, chargeMessage, initials, siteHost, siteHref, whatsappLink } from "@/services/client-format";
 import { br, relativeDays, todayInBrazil } from "@/services/dates";
 import { listDocuments, listTemplates } from "@/services/documents";
 import { monitorKey } from "@/services/monitor";

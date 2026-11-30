@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { AddressBookIcon, BuildingsIcon, EnvelopeSimpleIcon, GlobeIcon, IdentificationCardIcon, MapPinIcon, NoteIcon, ScrollIcon, WhatsappLogoIcon } from "@phosphor-icons/react/ssr";
 import { ClientLogo } from "@/components/admin/clients/client-logo";
-import { Field, FormError, TextArea } from "@/components/admin/fields";
+import { Field, TextArea } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { CARD_BOX, FormCard, FormCardDetails } from "@/components/admin/form-card";
 import { ModalActions } from "@/components/admin/modal-actions";
 import { SubmitButton } from "@/components/admin/submit-button";

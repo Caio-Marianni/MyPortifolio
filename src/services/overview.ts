@@ -3,8 +3,6 @@ import { MONTHS_LATE, NEXT_DUE } from "@/services/plans";
 import { reportMonth } from "@/services/reports";
 import { todayInBrazil } from "@/services/dates";
 
-export { chargeMessage } from "@/services/client-format";
-
 /* A visão geral do painel: o dinheiro do mês e a lista do que precisa de você. Cada pergunta é
    uma consulta pequena, todas em paralelo — com dezenas de clientes não há o que otimizar. */
 

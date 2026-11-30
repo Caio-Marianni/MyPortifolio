@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { ViewTransition, type ReactNode, type SVGProps } from "react";
-import { ArrowUpRightIcon, DownloadSimpleIcon, FileArrowDownIcon } from "@phosphor-icons/react/ssr";
-import { BrandIcon, CHANNELS, WHATSAPP_URL } from "@/components/contact/contact-channels";
+import { DownloadSimpleIcon, FileArrowDownIcon } from "@phosphor-icons/react/ssr";
 import { BrandedMark, LogoMark, STAR } from "@/components/ui/brand-marks";
 import { LangSwitch } from "@/components/ui/switches";
 import { CONTACT_3D, CV_3D, DARK_3D, FOCUS, ON_CHROME_FOCUS } from "@/components/ui/styles";
 import { TarjaRelief } from "@/components/ui/tarja-relief";
 import { useLanguage } from "@/contexts/language-context";
+import { PROFILES, WHATSAPP_PATH } from "@/data/contact";
 import { localePath } from "@/data/locale";
 import { skipIntro } from "@/hooks/use-intro";
 import { usePointerShift } from "@/hooks/use-pointer-shift";
@@ -18,43 +18,19 @@ import { useWhatsapp } from "@/hooks/use-whatsapp";
    o cabeçalho (logo + PT/EN) e o contato no pé. O miolo e o fundo (retrato, marca) vêm de fora. */
 
 const ICON = "h-[1.1em] w-[1.1em]";
-/* Na tarja os ícones vão cheios; os da página de contato seguem em traço (lá são marca d'água).
-   GitHub e LinkedIn da simpleicons.org, envelope do Material Icons. */
-const FILLED: Record<string, string> = {
-  "E-mail": "M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z",
-  GitHub:
-    "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12",
-  LinkedIn:
-    "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
-};
 
-/* o WhatsApp é o botão laranja (o ícone dele vai no botão); os outros canais viram a fileira da tarja */
-const SOCIALS = [
-  ...CHANNELS.filter((c) => c.href !== WHATSAPP_URL).map((c) => {
-    const path = FILLED[c.label];
-    return path ? { ...c, Icon: (props: SVGProps<SVGSVGElement>) => <BrandIcon {...props} path={path} /> } : c;
-  }),
-  {
-    label: "Contra",
-    href: "https://contra.com/caio_marianni_amv4lse6/work",
-    /* a estrela de quatro pontas côncavas do logo deles */
-    Icon: (props: SVGProps<SVGSVGElement>) => (
-      <BrandIcon {...props} path="M12 0C12 6.627 17.373 12 24 12 17.373 12 12 17.373 12 24 12 17.373 6.627 12 0 12 6.627 12 12 6.627 12 0Z" />
-    ),
-  },
-  {
-    label: "Wellfound",
-    href: "https://wellfound.com/u/caio-marianni-de-morais",
-    /* simpleicons.org */
-    Icon: (props: SVGProps<SVGSVGElement>) => (
-      <BrandIcon
-        {...props}
-        path="M23.998 8.128c.063-1.379-1.612-2.376-2.795-1.664-1.23.598-1.322 2.52-.156 3.234 1.2.862 2.995-.09 2.951-1.57zm0 7.748c.063-1.38-1.612-2.377-2.795-1.665-1.23.598-1.322 2.52-.156 3.234 1.2.863 2.995-.09 2.951-1.57zm-20.5 1.762L0 6.364h3.257l2.066 8.106 2.245-8.106h3.267l2.244 8.106 2.065-8.106h3.257l-3.54 11.274H11.39c-.73-2.713-1.46-5.426-2.188-8.14l-2.233 8.14H3.5z"
-      />
-    ),
-  },
-];
-export const WhatsAppIcon = CHANNELS.find((c) => c.href === WHATSAPP_URL)?.Icon ?? ArrowUpRightIcon;
+/** Uma marca de data/contact.ts, cheia na cor do texto. `overflow="visible"`: as marcas encostam na
+    borda do quadro de 24 (o WhatsApp vai a 23.94) e, numa posição de subpixel, o recorte padrão do
+    SVG comia a curva da direita. */
+function BrandIcon({ path, ...props }: SVGProps<SVGSVGElement> & { path: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" overflow="visible" {...props}>
+      <path d={path} />
+    </svg>
+  );
+}
+
+export const WhatsAppIcon = (props: SVGProps<SVGSVGElement>) => <BrandIcon {...props} path={WHATSAPP_PATH} />;
 
 /** O fundo grande da tarja nas páginas sem retrato (avaliações, avaliar, 404): uma forma marcada a
     ferro — a estrela, por padrão. Inclinada e cortada pela borda direita, como o retrato cortado no
@@ -142,7 +118,7 @@ export function Tarja({
               centrados, no meio da tela; do sm ao lg, largura cheia, iam ficar soltos de ponta a
               ponta, então se juntam à esquerda, alinhados ao nome. */}
             <nav aria-label={pt ? "Redes" : "Profiles"} className="-mx-2.5 flex items-center justify-center gap-1 sm:justify-start lg:justify-between lg:gap-0">
-              {SOCIALS.map(({ label, href, Icon }) => (
+              {PROFILES.map(({ label, href, path }) => (
                 <a
                   key={label}
                   href={href}
@@ -152,7 +128,7 @@ export function Tarja({
                   title={label}
                   className={`flex h-10 w-10 items-center justify-center rounded-lg text-chrome-ink/70 transition-colors hover:bg-chrome-ink/10 hover:text-chrome-ink ${ON_CHROME_FOCUS}`}
                 >
-                  <Icon className="h-[18px] w-[18px]" aria-hidden />
+                  <BrandIcon path={path} className="h-[18px] w-[18px]" aria-hidden />
                 </a>
               ))}
             </nav>

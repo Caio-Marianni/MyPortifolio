@@ -5,14 +5,16 @@ import { ArrowSquareOutIcon, ArrowUUpLeftIcon, CaretRightIcon, CheckIcon, LockIc
 import { DeleteConfirm } from "@/components/admin/delete-confirm";
 import { BodyEditor } from "@/components/admin/documents/body-editor";
 import { DocumentBody } from "@/components/admin/documents/document-body";
-import { Field, FormError } from "@/components/admin/fields";
+import { Field } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { IconLink } from "@/components/admin/icon-link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Steps } from "@/components/admin/steps";
 import { BUTTON, BUTTON_SOLID, CARD, CARD_TITLE } from "@/components/ui/styles";
 import { requireAdmin } from "@/services/admin-session";
 import { br, todayInBrazil } from "@/services/dates";
-import { DOC_KIND_LABEL, DOC_LIMITS, DOC_STATUSES, DOC_STATUS_LABEL, getDocument, pendingFields, type Document } from "@/services/documents";
+import { DOC_KIND_LABEL, DOC_LIMITS, DOC_STATUSES, DOC_STATUS_LABEL, getDocument, type Document } from "@/services/documents";
+import { pendingFields } from "@/services/document-text";
 import { readId } from "@/services/form-input";
 import { markSent, removeDocument, saveDocument, sign } from "../actions";
 

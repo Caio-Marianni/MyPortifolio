@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CaretLeftIcon, CaretRightIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import { CAROUSEL_ARROW, FOCUS, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
-import { localePath } from "@/data/locale";
+import { localePath, type Language } from "@/data/locale";
 import { thumbLoader, thumbnails } from "@/data/thumbnails";
 import { useScrollStrip } from "@/hooks/use-scroll-strip";
 
@@ -30,7 +30,7 @@ export const THUMB_BAR =
 /* seta por cima da faixa, centrada na altura das peças (a faixa tem pt-2 de folga para a peça subir
    no hover e pb-4 para a sombra) */
 
-export function ThumbStrip({ language }: { language: "pt" | "en" }) {
+export function ThumbStrip({ language }: { language: Language }) {
   const pt = language === "pt";
   const gallery = localePath("/thumbnails", language);
   const { ref, atStart, atEnd, onScroll, scroll } = useScrollStrip<HTMLUListElement>();

@@ -1,6 +1,9 @@
 /* Formato e contas das avaliações. Sem import de banco de propósito: os componentes de cliente
    (hero, capa, quadro de avaliações) leem daqui, e o acesso ao Neon fica em services/reviews.ts. */
 
+/* caminho relativo com extensão: o `npm run check` roda isto no node puro */
+import type { Language } from "./locale.ts";
+
 /** as duas trilhas do site — as mesmas pills do lobby */
 export type Track = "web" | "thumbs";
 
@@ -60,7 +63,7 @@ const MONTHS = {
 
 /** "2026-10" vira "out. 2026" / "Oct 2026". Tabela fixa e não Intl: o texto sai idêntico no
     servidor e no navegador, então não há o que divergir na hidratação. */
-export function formatMonth(month: string, language: "pt" | "en"): string {
+export function formatMonth(month: string, language: Language): string {
   const [year, index] = month.split("-");
   const name = MONTHS[language][Number(index) - 1];
   return name ? `${name} ${year}` : "";

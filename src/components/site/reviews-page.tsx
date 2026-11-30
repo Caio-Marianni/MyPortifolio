@@ -91,21 +91,19 @@ function ReviewCard({ review, project, tag }: { review: Review; project?: Review
       footer={footer}
       companyMark={project?.logo && <Image src={project.logo} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0 object-contain" />}
       avatar={<ReviewPhoto review={review} className="h-12 w-12 bg-ink/[0.07] text-[18px] text-ink/60" />}
-      /* Fio laranja na borda só quando o card leva a algum lugar: sem projeto, não há o que clicar.
-         Pseudo-elemento por cima do card, não `border-l`: a borda ocupava 2px e o rodapé preto
-         começava depois dela, deixando um fio creme no canto. */
       /* No hover o card sobe 2px e ganha sombra, em todos. Sobe por `top`, não por `transform`:
          transform passava o card para uma camada da GPU — o texto borrava durante a subida, e a
          capa do rodapé (que tem filtro, logo camada própria) subia fora de compasso com o resto.
          `top` num elemento `relative` não mexe no layout e repinta o card inteiro de uma vez.
-         O fio laranja só quando leva a algum lugar: sem projeto, não há o que clicar. */
+         Fio laranja na borda só quando o card leva a algum lugar: sem projeto, não há o que clicar.
+         Pseudo-elemento por cima do card, não `border-l`: a borda ocupava 2px e o rodapé preto
+         começava depois dela, deixando um fio creme no canto. */
       className={`relative top-0 transition-[top,box-shadow] duration-200 hover:-top-0.5 hover:shadow-[0_14px_28px_-16px_rgb(0_0_0/0.45)] motion-reduce:hover:top-0 ${
         project
           ? "before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-0.5 before:bg-accent before:opacity-0 before:transition-opacity hover:before:opacity-100"
           : ""
       }`}
-    >
-    </Quote>
+    />
   );
 }
 

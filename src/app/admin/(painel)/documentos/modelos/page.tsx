@@ -4,7 +4,8 @@ import { CheckIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icon
 import { CopyButton } from "@/components/admin/copy-field";
 import { DeleteConfirm } from "@/components/admin/delete-confirm";
 import { BodyEditor } from "@/components/admin/documents/body-editor";
-import { Field, FormError, Select } from "@/components/admin/fields";
+import { Field, Select } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { IconLink } from "@/components/admin/icon-link";
 import { PageHeader } from "@/components/admin/page-header";
 import { BUTTON, BUTTON_SOLID, CARD, CARD_TITLE, FOCUS, NUM } from "@/components/ui/styles";
@@ -145,9 +146,7 @@ export default async function ModelosPage(props: Params) {
             </section>
 
             {templates === null ? (
-              <p role="alert" className="text-ui text-danger">
-                Não consegui ler os modelos. A tabela foi criada? Rode `npm run migrate`.
-              </p>
+              <FormError message="Não consegui ler os modelos. A tabela foi criada? Rode `npm run migrate`." />
             ) : (
               templates.length > 0 && (
                 <section className={CARD}>

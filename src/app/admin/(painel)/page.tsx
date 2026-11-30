@@ -15,16 +15,16 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { ActionNotice } from "@/components/admin/action-notice";
 import { Badge } from "@/components/admin/badge";
-import { FormError } from "@/components/admin/fields";
+import { FormError } from "@/components/ui/form-error";
 import { PageHeader } from "@/components/admin/page-header";
 import { ReceiveForm } from "@/components/admin/receive-form";
 import { BUTTON, FOCUS, NUM, ROW_FOCUS, rowIn } from "@/components/ui/styles";
 import { requireAdmin } from "@/services/admin-session";
-import { whatsappLink } from "@/services/clients";
+import { whatsappLink, chargeMessage } from "@/services/client-format";
 import { br, longDate, monthLabel, monthName, relativeDays, todayInBrazil } from "@/services/dates";
 import { readId } from "@/services/form-input";
 import { brl } from "@/services/money";
-import { chargeMessage, getOverview, type Due } from "@/services/overview";
+import { getOverview, type Due } from "@/services/overview";
 import { reportMonth } from "@/services/reports";
 import { receivePayment, receivePlan } from "./clientes/[id]/actions";
 
@@ -162,9 +162,7 @@ export default async function VisaoGeralPage(props: Params) {
     return (
       <>
         <PageHeader icon={SquaresFourIcon} title="Visão geral" />
-        <p role="alert" className="text-ui text-danger">
-          Não consegui ler o banco. As tabelas foram criadas? Rode `npm run migrate`.
-        </p>
+        <FormError message="Não consegui ler o banco. As tabelas foram criadas? Rode `npm run migrate`." />
       </>
     );
   }

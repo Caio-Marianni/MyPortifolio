@@ -7,6 +7,7 @@ import { DeviceShowcase } from "@/components/site/device-showcase";
 import { FeaturedQuote } from "@/components/site/featured-quote";
 import { LogoMark, RATING_FONT } from "@/components/ui/brand-marks";
 import { CARD_TITLE, CV_3D, FOCUS, rise, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
+import type { Language } from "@/data/locale";
 import { HOME_FEATURED, HOME_INDEX, projects, screens, sideProjects, type Project } from "@/data/projects";
 import type { Review } from "@/data/reviews";
 import { useProjectVideo } from "@/hooks/use-project-video";
@@ -14,8 +15,6 @@ import { useProjectVideo } from "@/hooks/use-project-video";
 /* A coluna de projetos do site, no formato "híbrido": os projetos em destaque com o site nas
    molduras, uma frase e a avaliação do cliente inteira, e os outros num índice compacto, com a
    avaliação recolhida atrás de um botão. */
-
-type Language = "pt" | "en";
 
 /* a escolha e a ordem moram em data/projects.ts (HOME_FEATURED, HOME_INDEX) */
 const byId = (id: number) => projects.find((p) => p.id === id);
@@ -111,9 +110,7 @@ function Featured({ project, review, language, first }: { project: Project; revi
        Duas colunas iguais no tablet (folha inteira) e de novo no xl; no lg a tarja come a largura e
        a folha fica estreita demais, então empilha. No xl o mockup é metade da folha (menos meio
        vão) até travar em 580px; dali em diante a folha esticada só alarga a coluna do texto. */
-    /* Sobe ao entrar na tela, pela rolagem e sem JavaScript (`animation-timeline: view()`). Só
-       longhands: o atalho `animation` zeraria o timeline. Onde não há suporte (Firefox) a duração
-       fica em 0s e o card já aparece no lugar. O que já está na tela ao abrir chega pronto. */
+    /* sobe ao entrar na tela (SCROLL_RISE), menos o primeiro */
     /* `id`: as avaliações apontam para /#p<id>, e o navegador desce até o projeto */
     <article
       ref={cardRef}

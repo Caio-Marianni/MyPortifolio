@@ -3,6 +3,7 @@ import { BarbellIcon, BriefcaseIcon, TrophyIcon, WalletIcon } from "@phosphor-ic
 import { PageHeader } from "@/components/admin/page-header";
 import { ScoreArea } from "@/components/admin/score-area";
 import { NUM } from "@/components/ui/styles";
+import { FormError } from "@/components/ui/form-error";
 import { br, todayInBrazil } from "@/services/dates";
 import { brl } from "@/services/money";
 import { GOALS, getScoreboard } from "@/services/scoreboard";
@@ -32,9 +33,7 @@ export default async function PlacarPage() {
     return (
       <>
         <PageHeader icon={TrophyIcon} title="Placar" />
-        <p role="alert" className="text-ui text-danger">
-          Não consegui ler o banco. A tabela do placar foi criada? Rode `npm run migrate`.
-        </p>
+        <FormError message="Não consegui ler o banco. A tabela do placar foi criada? Rode `npm run migrate`." />
       </>
     );
   }
