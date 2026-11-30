@@ -162,9 +162,12 @@ export const toggleKey = (on: boolean, focus = ON_CHROME_FOCUS) => `${TOGGLE_BAS
 
 /* Cabeçalho de seção da folha: título à esquerda, número à direita e o fio embaixo de borda a borda
    da folha — as margens negativas desfazem o padding dela (px-5 / lg:px-14) e o padding devolve o
-   alinhamento do texto. Toda seção da folha usa este, para o fio nunca parar antes da borda. */
+   alinhamento do texto. Toda seção da folha usa este, para o fio nunca parar antes da borda.
+   Gruda no topo enquanto a seção passa (sticky vale só dentro da <section>, então o da seção
+   seguinte empurra este para fora). Fundo translúcido com blur, como a barra de contato do
+   celular; `-mt-3 pt-3` dá o respiro de cima grudado sem mexer no lugar dele parado. */
 export const SHEET_HEADER =
-  "-mx-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/15 px-5 pb-3 lg:-mx-14 lg:px-14";
+  "sticky top-0 z-20 -mx-5 -mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/15 bg-white/85 px-5 pb-3 pt-3 backdrop-blur-md lg:-mx-14 lg:px-14";
 export const SHEET_TITLE = "text-ui font-bold uppercase tracking-[0.06em] text-ink";
 export const SHEET_COUNT = "font-mono text-meta text-ink/60";
 

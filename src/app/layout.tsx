@@ -7,7 +7,7 @@ import { pageMetadata, SITE_URL } from "@/data/seo";
 import { getSummary } from "@/services/reviews";
 
 import localFont from "next/font/local";
-import { INTRO_KEY } from "@/components/site/intro-key";
+import { INTRO_KEY, INTRO_PORTRAIT_ID, INTRO_READY, INTRO_WAIT_MS } from "@/components/site/intro-key";
 import { GoogleAnalytics } from "@/components/site/google-analytics";
 
 /* Os .woff2 saem daqui e não de /public por dois motivos que valem nota no PageSpeed:
@@ -110,9 +110,10 @@ export const viewport: Viewport = {
    no celular em modo noturno, e no navegador do iPhone isso saía lavado e ilegível. try/catch porque localStorage
    lança em navegação restrita, e aí o site simplesmente fica no claro. */
 /* Junto com o tema, a intro do site: quem já a viu nesta sessão não vê a capa piscar até o
-   React chegar (detalhes em hooks/use-intro.ts). Mora aqui, e não na página, porque um <script> num
+   React chegar, e quem não viu tem a intro pausada até o retrato carregar (data-intro="wait",
+   intro-key.ts; detalhes em hooks/use-intro.ts). Mora aqui, e não na página, porque um <script> num
    componente de página não roda na navegação interna e o React avisa. */
-const themeScript = `(function(){try{var s=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",s==="dark")}catch(e){}try{if(sessionStorage.getItem("${INTRO_KEY}"))document.documentElement.dataset.intro="off"}catch(e){}})()`;
+const themeScript = `(function(){try{var s=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",s==="dark")}catch(e){}try{var h=document.documentElement;if(sessionStorage.getItem("${INTRO_KEY}"))h.dataset.intro="off";else{h.dataset.intro="wait";var go=function(){if(h.dataset.intro==="wait"){delete h.dataset.intro;dispatchEvent(new Event("${INTRO_READY}"))}},img=function(e){if(e.target.id==="${INTRO_PORTRAIT_ID}")go()};document.addEventListener("load",img,true);document.addEventListener("error",img,true);setTimeout(go,${INTRO_WAIT_MS})}}catch(e){}})()`;
 
 /* A média das avaliações entra no cabeçalho de todas as páginas, então é buscada aqui, uma
    vez por revalidação — sem isso cada página viraria um par servidor/cliente só pra ler o

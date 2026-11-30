@@ -80,7 +80,20 @@ export function MarkBackdrop({ path = STAR }: { path?: string }) {
     a vinheta (é onde mora o retrato da home); `homeHref` faz do logo o caminho de volta.
     `noContact` tira contato, CV e redes do pé: no convite de avaliação a página é uma tarefa só, e
     mandar o cliente para outro lugar no meio dela é o jeito mais fácil de não receber a avaliação. */
-export function Tarja({ backdrop, homeHref, noContact, children }: { backdrop?: ReactNode; homeHref?: string; noContact?: boolean; children?: ReactNode }) {
+export function Tarja({
+  backdrop,
+  homeHref,
+  noContact,
+  className = "",
+  children,
+}: {
+  backdrop?: ReactNode;
+  homeHref?: string;
+  noContact?: boolean;
+  /** no <aside>: a home a faz encher a tela do celular */
+  className?: string;
+  children?: ReactNode;
+}) {
   const { language } = useLanguage();
   const pt = language === "pt";
   const whatsapp = useWhatsapp();
@@ -91,7 +104,7 @@ export function Tarja({ backdrop, homeHref, noContact, children }: { backdrop?: 
        PT/EN e contatos são iguais nos dois lados e o crossfade deles não aparece.
        `default="none"`: sem isso ela animaria em qualquer transição da página. */
     <ViewTransition name="tarja" share="tarja" default="none">
-      <aside className="relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)]">
+      <aside className={`relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)] ${className}`}>
         <TarjaRelief backdrop={backdrop} />
 
         <div className="flex items-center justify-between text-meta">
@@ -110,7 +123,8 @@ export function Tarja({ backdrop, homeHref, noContact, children }: { backdrop?: 
         {children}
 
         {!noContact && (
-        <div className="flex flex-col gap-3.5 border-t border-chrome-ink/15 pt-5">
+        /* max-lg:mt-auto: com a tarja mais alta que o conteúdo (a home no celular), as redes descem pro pé */
+        <div className="flex flex-col gap-3.5 border-t border-chrome-ink/15 pt-5 max-lg:mt-auto">
           {/* no celular os dois botões descem para a barra presa no pé da folha (TarjaSheet) */}
           <div className="flex items-center gap-3 pb-3 max-lg:hidden">
             <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className={`${CONTACT_3D} ${ON_CHROME_FOCUS} flex-1 whitespace-nowrap`}>
@@ -224,7 +238,7 @@ export function TarjaSheet({
           de borda a borda (as margens negativas desfazem o padding da folha) e com folga para a
           área segura do iPhone. O conteúdo passa por baixo da barra, não por baixo dos botões. */}
           {!noContact && (
-          <div className="sticky bottom-0 -mx-5 -mb-6 mt-8 flex gap-3 border-t border-ink/10 bg-white/85 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
+          <div className="sticky bottom-0 z-20 -mx-5 -mb-6 mt-8 flex gap-3 border-t border-ink/10 bg-white/85 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden">
             <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className={`${CONTACT_3D} ${FOCUS} flex-1`}>
               {whatsapp.label}
               <WhatsAppIcon className={ICON} aria-hidden />

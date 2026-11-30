@@ -9,6 +9,7 @@ import { useHappyClients, useRating } from "@/contexts/reviews-context";
 import { localePath } from "@/data/locale";
 import { usePlayOnce } from "@/hooks/use-play-once";
 import { useIntro } from "@/hooks/use-intro";
+import { INTRO_PORTRAIT_ID } from "@/components/site/intro-key";
 import { usePointerShift } from "@/hooks/use-pointer-shift";
 import { ProjectShowcase } from "@/components/site/project-showcase";
 import type { Review } from "@/data/reviews";
@@ -51,9 +52,11 @@ function Portrait() {
       <div className="absolute left-[5%] top-10 aspect-[5/4] w-[125%] sm:left-auto sm:right-0 sm:w-[600px] lg:left-[5%] lg:right-auto lg:w-[125%] [mask-image:linear-gradient(to_bottom,black_90%,transparent)] sm:[mask-image:linear-gradient(to_bottom,black_65%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_90%,transparent)]">
         {/* o retrato está num bloco aria-hidden (é fundo da tarja): o alt é para a busca de imagens */}
         <Image
+          id={INTRO_PORTRAIT_ID}
           src="/caio-portrait.webp"
           alt="Caio Marianni"
           fill
+          preload
           loading="eager"
           fetchPriority="high"
           sizes="(min-width: 1024px) 550px, 125vw"
@@ -75,8 +78,11 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
   const countRating = usePlayOnce("home-rating");
 
   return (
-    <main data-page="home" className="theme-light flex min-h-screen flex-col bg-chrome font-inter text-ink lg:flex-row">
-      <Tarja backdrop={<Portrait />}>
+    /* `data-intro="wait"`: a intro fica parada no primeiro quadro até o retrato carregar (intro-key.ts) */
+    <main data-page="home" className="theme-light flex min-h-screen flex-col bg-chrome font-inter text-ink lg:flex-row [[data-intro=wait]_&_*]:[animation-play-state:paused]">
+      {/* No celular a tarja enche a tela e a folha só aponta no pé (~96px, fora a área segura do
+          iPhone): a primeira tela é a tarja inteira, e a ponta branca convida a rolar. */}
+      <Tarja backdrop={<Portrait />} className="max-lg:min-h-[calc(100svh-96px-env(safe-area-inset-bottom))]">
         {/* A tarja nunca anima na entrada: foto, nome e contatos já estão lá. Só a nota conta e as
             estrelas enchem — junto com a folha subindo no celular, depois da capa abrir no desktop. */}
         {/* intro do celular: a linha laranja risca o pé da tarja, onde a folha vai pousar (ela sobe

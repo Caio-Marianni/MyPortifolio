@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { INTRO_KEY } from "@/components/site/intro-key";
+import { INTRO_KEY, INTRO_READY } from "@/components/site/intro-key";
 
 /* Intro da home do site: toca uma vez por sessão do navegador e qualquer clique, tecla,
    toque ou rolagem durante ela abre a capa na hora.
@@ -32,16 +32,23 @@ export function useIntro() {
     const html = document.documentElement;
     if (html.dataset.intro === "off") return;
 
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(finish, INTRO_MS);
+    };
     const finish = () => {
       skipIntro();
       stop();
     };
     const stop = () => {
       clearTimeout(timer);
+      window.removeEventListener(INTRO_READY, start);
       SKIP_EVENTS.forEach((type) => window.removeEventListener(type, finish));
     };
 
-    const timer = setTimeout(finish, INTRO_MS);
+    /* ainda esperando o retrato (themeScript): o relógio só começa quando a intro começa */
+    if (html.dataset.intro === "wait") window.addEventListener(INTRO_READY, start, { once: true });
+    else start();
     SKIP_EVENTS.forEach((type) => window.addEventListener(type, finish, { passive: true }));
     return stop;
   }, []);

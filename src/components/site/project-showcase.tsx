@@ -119,7 +119,7 @@ function Featured({ project, review, language, first }: { project: Project; revi
       ref={cardRef}
       id={`p${project.id}`}
       {...cardEvents}
-      className={`grid scroll-mt-6 gap-6 pt-6 ${first ? "" : SCROLL_RISE} md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,min(calc(50%_-_16px),580px))_minmax(0,1fr)] xl:gap-8`}
+      className={`grid scroll-mt-16 gap-6 pt-6 ${first ? "" : SCROLL_RISE} md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,min(calc(50%_-_16px),580px))_minmax(0,1fr)] xl:gap-8`}
     >
       {/* a moldura também abre o site; fora do Tab porque o "Ver o site" logo abaixo já é o mesmo link.
           Os alts não chegam ao leitor de tela (aria-hidden): são para a busca de imagens. */}
@@ -183,7 +183,7 @@ function IndexRow({ project, review, language, className = "" }: { project: Inde
   const pt = language === "pt";
 
   return (
-    <li id={`p${project.id}`} className={`scroll-mt-6 border-b border-ink/15 ${className}`}>
+    <li id={`p${project.id}`} className={`scroll-mt-16 border-b border-ink/15 ${className}`}>
       <div className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-3.5 py-3.5 sm:grid-cols-[112px_minmax(0,1fr)_auto] sm:gap-5">
         {/* na linha pequena um mockup vira mancha: vai a logo sobre a cor do projeto */}
         <Cover src={project.tile ?? project.cover} sizes="112px" className="h-[60px] w-[84px] sm:h-[70px] sm:w-[112px]" />
