@@ -44,9 +44,6 @@ export interface Project {
   brand?: string;
   /** a logo sobre a cor `brand`, para as linhas pequenas do índice; sem ele o índice usa `cover` */
   tile?: string;
-  /** loop curto do site no desktop (mp4, mudo, 16:10), que toca dentro da moldura do destaque
-      quando o mouse passa por cima; a tela do desktop vira o poster */
-  video?: string;
   demo: string;
   /** ainda em construção: o card ganha o selo "em desenvolvimento" e o projeto fica fora das
       contagens de publicados */
@@ -183,8 +180,6 @@ export const projects: Project[] = [
     logo: "/projects/icon/losdrinks.svg",
     cover: "/projects/cover/p4.webp",
     tile: "/projects/tile/p4.webp",
-    /* ponytail: gravação de teste, 16,8 MB e 25 s — comprimir antes de publicar (meta: ~8 s, < 1,5 MB) */
-    video: "/projects/video/p4.mp4",
     brand: "#1c1612",
     demo: "https://caionogueira.vercel.app",
     lighthouse: { performance: 100, accessibility: 100, bestPractices: 100 },
@@ -351,7 +346,6 @@ export const allProjects: { id: number; title: string }[] = [...projects, ...sid
 export const HOME_FEATURED = [7, 4, 1, 5];
 export const HOME_INDEX = [8, 6];
 
-/** As telas cruas que `npm run covers` captura de todo projeto com `brand`: o mesmo caminho serve
-    ao script, que grava, e às molduras da home, que leem. */
-export const screens = (project: Pick<Project, "id" | "brand">) =>
-  project.brand ? { desktop: `/projects/screen/p${project.id}-desktop.webp`, mobile: `/projects/screen/p${project.id}-mobile.webp` } : null;
+/** A captura da página inteira que `npm run covers` grava de todo projeto com `brand`: o mesmo
+    caminho serve ao script, que grava, e à tela que rola nos destaques da home, que lê. */
+export const fullScreen = (project: Pick<Project, "id" | "brand">) => (project.brand ? `/projects/screen/p${project.id}-full.webp` : null);

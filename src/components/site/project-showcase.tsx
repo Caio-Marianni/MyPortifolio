@@ -8,9 +8,8 @@ import { FeaturedQuote } from "@/components/site/featured-quote";
 import { LogoMark } from "@/components/ui/brand-marks";
 import { CV_3D, FOCUS, rise, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
 import type { Language } from "@/data/locale";
-import { HOME_FEATURED, HOME_INDEX, projects, screens, sideProjects, type Project } from "@/data/projects";
+import { fullScreen, HOME_FEATURED, HOME_INDEX, projects, sideProjects, type Project } from "@/data/projects";
 import type { Review } from "@/data/reviews";
-import { useProjectVideo } from "@/hooks/use-project-video";
 
 /* A coluna de projetos do site, no formato "híbrido": os projetos em destaque com o site nas
    molduras, uma frase e a avaliação do cliente inteira, e os outros num índice compacto, com a
@@ -100,9 +99,7 @@ function Badges({ project, review, language, className }: { project: IndexProjec
 
 function Featured({ project, review, language, first }: { project: Project; review?: Review; language: Language; first: boolean }) {
   const pt = language === "pt";
-  const screen = screens(project);
-  /* o card inteiro comanda o vídeo: hover com mouse, meio da tela no celular */
-  const { cardRef, videoRef, visible, cardEvents, videoEvents } = useProjectVideo();
+  const screen = fullScreen(project);
 
   return (
     /* Site sempre à esquerda, de propósito: é uma lista para comparar, então título e botões
@@ -111,30 +108,17 @@ function Featured({ project, review, language, first }: { project: Project; revi
        a folha fica estreita demais, então empilha. No xl o mockup é metade da folha (menos meio
        vão) até travar em 580px; dali em diante a folha esticada só alarga a coluna do texto. */
     /* sobe ao entrar na tela (SCROLL_RISE), menos o primeiro */
-    /* `id`: as avaliações apontam para /#p<id>, e o navegador desce até o projeto */
+    /* `id`: as avaliações apontam para /#p<id>, e o navegador desce até o projeto.
+       `group/card`: o hover no card inteiro faz a tela rolar (site/device-showcase) */
     <article
-      ref={cardRef}
       id={`p${project.id}`}
-      {...cardEvents}
-      className={`grid scroll-mt-16 gap-6 pt-6 ${first ? "" : SCROLL_RISE} md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,min(calc(50%_-_16px),580px))_minmax(0,1fr)] xl:gap-8`}
+      className={`group/card grid scroll-mt-16 gap-6 pt-6 ${first ? "" : SCROLL_RISE} md:grid-cols-2 md:gap-8 lg:grid-cols-1 lg:gap-6 xl:grid-cols-[minmax(0,min(calc(50%_-_16px),580px))_minmax(0,1fr)] xl:gap-8`}
     >
       {/* a moldura também abre o site; fora do Tab porque o "Ver o site" logo abaixo já é o mesmo link.
           Os alts não chegam ao leitor de tela (aria-hidden): são para a busca de imagens. */}
       <a href={project.demo} target="_blank" rel="noopener noreferrer" className={`group block self-start ${FOCUS}`} tabIndex={-1} aria-hidden>
         {screen ? (
-          <DeviceShowcase
-            desktop={screen.desktop}
-            mobile={screen.mobile}
-            alt={
-              pt
-                ? { desktop: `${project.title}: site no computador`, mobile: `${project.title}: site no celular` }
-                : { desktop: `${project.title}: website on desktop`, mobile: `${project.title}: website on mobile` }
-            }
-            video={project.video}
-            videoRef={videoRef}
-            videoVisible={visible}
-            videoEvents={videoEvents}
-          />
+          <DeviceShowcase full={screen} alt={pt ? `${project.title}: site no computador` : `${project.title}: website on desktop`} />
         ) : (
           <Cover
             src={project.cover}

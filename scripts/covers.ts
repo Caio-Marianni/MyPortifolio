@@ -3,8 +3,8 @@
      Sai em public/projects/cover/p<id>.webp.
    - tile (3:2): a logo do projeto centrada sobre a mesma cor, para as linhas pequenas do índice,
      onde um mockup vira mancha. Sai em public/projects/tile/p<id>.webp. Sem `logo`, não tem tile.
-   - telas cruas (desktop 16:10 e celular), sem moldura, para os destaques da home, que desenham
-     a moldura em CSS. Saem em public/projects/screen/p<id>-desktop.webp e -mobile.webp.
+   - a página inteira no desktop, sem moldura, para a tela que rola nos destaques da home.
+     Sai em public/projects/screen/p<id>-full.webp.
    As telas são capturadas do site no ar (`demo`) pelo Edge em modo headless — o caminho dele pode
    vir de EDGE_PATH. Só entram projetos com `brand` e `demo`.
 
@@ -12,13 +12,13 @@
    projetos pelo id: `npm run covers -- 2 7`. Depois
    apontar `cover` e `tile` do projeto em data/projects.ts para os arquivos gerados. */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { projects, screens, sideProjects, type Project } from "../src/data/projects.ts";
+import { fullScreen, projects, sideProjects, type Project } from "../src/data/projects.ts";
 
 const PUBLIC = fileURLToPath(new URL("../public", import.meta.url));
 const EDGE = process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
@@ -53,7 +53,84 @@ function capture(url: string, out: string, size: string, scale: number) {
   if (!existsSync(out)) throw new Error(`Não consegui capturar ${url} (${size}). Confira o EDGE_PATH e se o site está no ar.`);
 }
 
-const roundMask = (w: number, h: number, r: number) => Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}"/></svg>`);
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** A página inteira, para a rolagem no hover dos destaques. Não dá para só abrir uma janela alta:
+    o hero de 100vh esticaria junto. Então abre o Edge numa viewport de 1440×900 pelo protocolo de
+    depuração, desce tela por tela e emenda as capturas. Do segundo pedaço em diante esconde o que
+    é fixo e pequeno (header, botão de WhatsApp), que senão se repetiria em cada emenda. */
+async function captureFull(url: string, out: string) {
+  const VIEW = { w: 1440, h: 900 };
+  const MAX = 9000; /* landing muito longa: o fim rolaria rápido demais para alguém ver */
+  const port = 9300 + Math.floor(Math.random() * 600);
+  const profile = mkdtempSync(join(tmpdir(), "covers-full-"));
+  const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "--force-prefers-reduced-motion", `--window-size=${VIEW.w},${VIEW.h}`, "about:blank"], { stdio: "ignore" });
+
+  try {
+    let socketUrl: string | undefined;
+    for (let i = 0; i < 40 && !socketUrl; i++) {
+      await sleep(500);
+      try {
+        const targets = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as { type: string; webSocketDebuggerUrl: string }[];
+        socketUrl = targets.find((t) => t.type === "page")?.webSocketDebuggerUrl;
+      } catch {
+        /* o Edge ainda não abriu a porta: tenta de novo */
+      }
+    }
+    if (!socketUrl) throw new Error(`O Edge não abriu a porta de depuração para capturar ${url}.`);
+
+    const ws = new WebSocket(socketUrl);
+    await new Promise((resolve, reject) => {
+      ws.addEventListener("open", resolve, { once: true });
+      ws.addEventListener("error", reject, { once: true });
+    });
+    let next = 0;
+    const pending = new Map<number, (message: { result?: Record<string, unknown> }) => void>();
+    ws.addEventListener("message", (event) => {
+      const message = JSON.parse(String(event.data));
+      pending.get(message.id)?.(message);
+      pending.delete(message.id);
+    });
+    const send = (method: string, params = {}) =>
+      new Promise<{ result?: Record<string, unknown> }>((resolve) => {
+        const id = ++next;
+        pending.set(id, resolve);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    const evaluate = async <T>(expression: string) =>
+      ((await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result as { value: T }).value;
+
+    await send("Emulation.setDeviceMetricsOverride", { width: VIEW.w, height: VIEW.h, deviceScaleFactor: 1, mobile: false });
+    await send("Page.navigate", { url });
+    await sleep(7000);
+    /* desce até o fim e volta, para o lazy load e as entradas por rolagem dispararem antes */
+    await evaluate(`(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(r => setTimeout(r, 250)); } scrollTo(0, 0); await new Promise(r => setTimeout(r, 800)); })()`);
+    const height = Math.min(await evaluate<number>("document.documentElement.scrollHeight"), MAX);
+    if (height < VIEW.h) throw new Error(`${url} tem menos de uma tela de altura.`);
+
+    const parts: { input: Buffer; top: number; left: number }[] = [];
+    for (let y = 0; y < height; y += VIEW.h) {
+      await evaluate(`scrollTo(0, ${y}); new Promise(r => setTimeout(r, 600))`);
+      if (y > 0)
+        await evaluate(
+          `document.querySelectorAll('body *').forEach(el => { const p = getComputedStyle(el).position; if ((p === 'fixed' || p === 'sticky') && el.getBoundingClientRect().height < 200) el.style.visibility = 'hidden'; })`,
+        );
+      const top = Math.min(await evaluate<number>("scrollY"), height - VIEW.h);
+      const shot = (await send("Page.captureScreenshot", { format: "png" })).result?.data as string;
+      /* a captura pode vir noutra escala: normaliza para a viewport */
+      parts.push({ input: await sharp(Buffer.from(shot, "base64")).resize(VIEW.w, VIEW.h, { fit: "cover", position: "top" }).png().toBuffer(), top, left: 0 });
+    }
+    ws.close();
+
+    /* o sharp redimensiona antes de compor, então são dois passos */
+    const page = await sharp({ create: { width: VIEW.w, height, channels: 3, background: "#ffffff" } }).composite(parts).png().toBuffer();
+    await sharp(page).resize(1200).webp({ quality: 78 }).toFile(out);
+  } finally {
+    edge.kill();
+  }
+}
+
+const roundMask =(w: number, h: number, r: number) => Buffer.from(`<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${r}"/></svg>`);
 
 async function rounded(input: Buffer, w: number, h: number, r: number) {
   return sharp(input).resize(w, h).composite([{ input: roundMask(w, h, r), blend: "dest-in" }]).png().toBuffer();
@@ -130,12 +207,9 @@ async function main() {
     capture(project.demo, phoneShot, "492,1065", 2);
 
     await cover(project.brand, desktopShot, phoneShot, join(PUBLIC, `projects/cover/p${project.id}.webp`));
-    /* as telas cruas, para as molduras em CSS dos destaques da home (site/device-showcase) */
-    const screen = sideProjects.some((side) => side.id === project.id) ? null : screens(project);
-    if (screen) {
-      await sharp(desktopShot).resize(1200).webp({ quality: 80 }).toFile(join(PUBLIC, screen.desktop));
-      await sharp(phoneShot).resize(492).webp({ quality: 80 }).toFile(join(PUBLIC, screen.mobile));
-    }
+    /* a página inteira, para a tela que rola nos destaques da home (site/device-showcase) */
+    const screen = sideProjects.some((side) => side.id === project.id) ? null : fullScreen(project);
+    if (screen) await captureFull(project.demo, join(PUBLIC, screen));
     if (project.logo) await tile(project.brand, project.logo, join(PUBLIC, `projects/tile/p${project.id}.webp`));
     process.stdout.write(`${project.title}: ok\n`);
   }
