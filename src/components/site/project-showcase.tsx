@@ -5,8 +5,8 @@ import Image from "next/image";
 import { ArrowUpRightIcon, CaretDownIcon, GaugeIcon, PlusIcon, StarIcon } from "@phosphor-icons/react/ssr";
 import { DeviceShowcase } from "@/components/site/device-showcase";
 import { FeaturedQuote } from "@/components/site/featured-quote";
-import { LogoMark, RATING_FONT } from "@/components/ui/brand-marks";
-import { CARD_TITLE, CV_3D, FOCUS, rise, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
+import { LogoMark } from "@/components/ui/brand-marks";
+import { CV_3D, FOCUS, rise, SHEET_COUNT, SHEET_HEADER, SHEET_TITLE } from "@/components/ui/styles";
 import type { Language } from "@/data/locale";
 import { HOME_FEATURED, HOME_INDEX, projects, screens, sideProjects, type Project } from "@/data/projects";
 import type { Review } from "@/data/reviews";
@@ -149,11 +149,10 @@ function Featured({ project, review, language, first }: { project: Project; revi
         {/* O título sozinho, e ao lado só o que é número: o Lighthouse e a nota de quem contratou,
             os dois no mesmo formato, número e ícone depois. Tipo de cliente e ficha técnica ficam
             de fora: quem contrata decide pelo site e pela avaliação.
-            Nome e notas na fonte do placar da página de avaliações (Ricko), no peso natural dela:
-            ela tem um peso só, e `font-bold` virava negrito sintetizado pelo navegador. */}
-        <h3 className={`${RATING_FONT} flex flex-wrap items-baseline gap-x-3 gap-y-1.5 text-[34px] font-normal leading-none sm:text-[40px]`}>
+            Nome e notas na Inter do texto, em negrito e apertada: neutra, o destaque fica com a capa. */}
+        <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5 text-[22px] font-bold leading-none tracking-tight sm:text-[26px]">
           {project.title}
-          <Badges project={project} review={review} language={language} className="text-[22px]" />
+          <Badges project={project} review={review} language={language} className="text-[16px]" />
         </h3>
 
         {/* teto de ~65 caracteres: na tela de 2560 a coluna de texto passa de 1300px */}
@@ -185,9 +184,9 @@ function IndexRow({ project, review, language, className = "" }: { project: Inde
         {/* na linha pequena um mockup vira mancha: vai a logo sobre a cor do projeto */}
         <Cover src={project.tile ?? project.cover} sizes="112px" className="h-[60px] w-[84px] sm:h-[70px] sm:w-[112px]" />
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className={`${RATING_FONT} flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[22px] leading-none`}>
+          <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[17px] font-bold leading-none tracking-tight">
             {project.title}
-            <Badges project={project} review={review} language={language} className="text-[16px]" />
+            <Badges project={project} review={review} language={language} className="text-[13px]" />
           </span>
           <span className="line-clamp-2 text-meta leading-snug text-ink/70 sm:text-ui">{project.summary[language]}</span>
         </span>
@@ -248,7 +247,7 @@ export function ProjectShowcase({ reviews, language }: { reviews: Record<number,
     <section aria-labelledby="projetos" className="flex w-full flex-col">
       <div className={SHEET_HEADER}>
         <h2 id="projetos" className={SHEET_TITLE}>
-          {pt ? "Projetos selecionados" : "Selected projects"}
+          {pt ? "Projetos" : "Projects"}
         </h2>
         <span className={SHEET_COUNT}>{pt ? `+${MADE} projetos feitos` : `${MADE}+ projects made`}</span>
       </div>
@@ -260,7 +259,7 @@ export function ProjectShowcase({ reviews, language }: { reviews: Record<number,
         ))}
       </div>
 
-      <h3 className={`${CARD_TITLE} mt-8`}>{pt ? "Mais projetos" : "More projects"}</h3>
+      <h3 className="mt-10 text-[19px] font-bold leading-none tracking-tight text-ink">{pt ? "Mais projetos" : "More projects"}</h3>
       <ul>
         {indexed.map((project) => (
           <IndexRow key={project.id} project={project} review={reviews[project.id]} language={language} />

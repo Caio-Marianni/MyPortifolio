@@ -80,7 +80,8 @@ export function Tarja({
        PT/EN e contatos são iguais nos dois lados e o crossfade deles não aparece.
        `default="none"`: sem isso ela animaria em qualquer transição da página. */
     <ViewTransition name="tarja" share="tarja" default="none">
-      <aside className={`relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)] ${className}`}>
+      {/* max-lg:sticky: no celular a tarja fica presa no topo e só a folha (z-[15]) rola por cima dela */}
+      <aside className={`relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:sticky max-lg:top-0 max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)] ${className}`}>
         <TarjaRelief backdrop={backdrop} />
 
         <div className="flex items-center justify-between text-meta">
@@ -99,8 +100,9 @@ export function Tarja({
         {children}
 
         {!noContact && (
-        /* max-lg:mt-auto: com a tarja mais alta que o conteúdo (a home no celular), as redes descem pro pé */
-        <div className="flex flex-col gap-3.5 border-t border-chrome-ink/15 pt-5 max-lg:mt-auto">
+        /* logo abaixo do conteúdo, sem descer pro pé: na home do celular a tarja enche a tela e, em
+           tela alta, as redes ficavam longe do nome e da nota. A sobra fica embaixo delas. */
+        <div className="flex flex-col gap-3.5 border-t border-chrome-ink/15 pt-5">
           {/* no celular os dois botões descem para a barra presa no pé da folha (TarjaSheet) */}
           <div className="flex items-center gap-3 pb-3 max-lg:hidden">
             <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className={`${CONTACT_3D} ${ON_CHROME_FOCUS} flex-1 whitespace-nowrap`}>
@@ -231,7 +233,9 @@ export function TarjaSheet({
           </div>
           )}
         </div>
-        {footer && <div className="sticky bottom-0 z-0">{footer}</div>}
+        {/* no celular a tarja presa no topo (z-10) cobriria o rodapé: ele sobe para entre ela e a folha,
+            com fundo próprio (no desktop o preto vem do <main> atrás) */}
+        {footer && <div className="sticky bottom-0 z-0 max-lg:z-[12] max-lg:bg-chrome">{footer}</div>}
       </div>
     </ViewTransition>
   );

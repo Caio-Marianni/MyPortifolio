@@ -168,7 +168,9 @@ export const toggleKey = (on: boolean, focus = ON_CHROME_FOCUS) => `${TOGGLE_BAS
    celular; `-mt-3 pt-3` dá o respiro de cima grudado sem mexer no lugar dele parado. */
 export const SHEET_HEADER =
   "sticky top-0 z-20 -mx-5 -mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/15 bg-white/85 px-5 pb-3 pt-3 backdrop-blur-md lg:-mx-14 lg:px-14";
-export const SHEET_TITLE = "text-ui font-bold uppercase tracking-[0.06em] text-ink";
+/** Título de seção da folha (h2): o maior texto dela. Abaixo vêm o nome do projeto em destaque (h3)
+    e o subtítulo "Mais projetos" — mesma Inter em negrito, só o tamanho muda de degrau. */
+export const SHEET_TITLE = "text-[28px] font-bold leading-none tracking-tight text-ink lg:text-[36px]";
 export const SHEET_COUNT = "font-mono text-meta text-ink/60";
 
 /* Seta redonda branca dos carrosséis de thumbnails; a posição vertical e o contorno de foco vêm
