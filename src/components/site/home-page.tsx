@@ -80,17 +80,11 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
   return (
     /* `data-intro="wait"`: a intro fica parada no primeiro quadro até o retrato carregar (intro-key.ts) */
     <main data-page="home" className="theme-light flex min-h-screen flex-col bg-chrome font-inter text-ink lg:flex-row [[data-intro=wait]_&_*]:[animation-play-state:paused]">
-      {/* No celular a tarja enche a tela e a folha só aponta no pé (~96px, fora a área segura do
-          iPhone): a primeira tela é a tarja inteira, e a ponta branca convida a rolar. */}
-      <Tarja backdrop={<Portrait />} className="max-lg:min-h-[calc(100svh-96px-env(safe-area-inset-bottom))]">
+      {/* No celular a tarja tem a altura do conteúdo: a folha pousa logo abaixo das redes sociais
+          (~20% da tela num iPhone), e a ponta branca convida a rolar. */}
+      <Tarja backdrop={<Portrait />}>
         {/* A tarja nunca anima na entrada: foto, nome e contatos já estão lá. Só a nota conta e as
             estrelas enchem — junto com a folha subindo no celular, depois da capa abrir no desktop. */}
-        {/* intro do celular: a linha laranja risca o pé da tarja, onde a folha vai pousar (ela sobe
-            24px sobre a tarja, daí o bottom-6), e fica por baixo dela quando chega */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-6 hidden h-[3px] origin-left bg-accent max-lg:motion-safe:block max-lg:motion-safe:animate-faixa-line-x [[data-intro=off]_&]:hidden"
-        />
         <div className="mt-56 lg:mt-auto">
           <h1 className="font-makaio text-[clamp(48px,20vw,112px)] font-black uppercase leading-[0.95] tracking-display">
             Caio
@@ -101,7 +95,7 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           </h1>
           {rating && (
             /* as estrelas enchem junto com a contagem, empurradas pelo mesmo atraso da intro */
-            <p className={`mt-4 text-ui [--reveal-offset:450ms] lg:[--reveal-offset:950ms] [[data-intro=off]_&]:[--reveal-offset:0ms] ${countRating ? "" : "[&_.animate-star-fill]:animate-none"}`}>
+            <p className={`mt-4 text-ui [--reveal-offset:300ms] lg:[--reveal-offset:950ms] [[data-intro=off]_&]:[--reveal-offset:0ms] ${countRating ? "" : "[&_.animate-star-fill]:animate-none"}`}>
               <Link href={localePath("/reviews", language)} className={`-my-1 inline-flex items-center gap-1.5 py-1 text-chrome-ink ${ON_CHROME_LINK}`}>
                 {/* Caixa de largura fixa: contando de 0.0 a 5.0 o número não empurra estrelas e clientes.
                     `tabular-nums` não resolve, a Inter carregada ignora o recurso; o valor mais largo
@@ -126,7 +120,10 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
           tela, então quando ele aparece a barra presa no pé da folha está logo acima — seriam dois
           laranjas iguais. */}
       <TarjaSheet
-        className="max-lg:motion-safe:animate-faixa-rise [[data-intro=off]_&]:animate-none"
+        /* O transform da subida cria um contexto de empilhamento e prende o z-[15] da folha dentro
+           dele: sem o z aqui ela subiria por baixo da tarja (z-10) e saltaria por cima no fim. Só
+           durante a intro; depois o empilhamento volta ao de sempre. */
+        className="max-lg:motion-safe:relative max-lg:motion-safe:z-[15] max-lg:motion-safe:animate-faixa-rise [[data-intro=off]_&]:z-auto [[data-intro=off]_&]:animate-none"
         footer={
           <SheetFooter
             id="cta"
@@ -150,7 +147,8 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
       {/* Intro "faixa partida", só CSS: a linha laranja risca a borda da tarja,
           a capa preta se abre para a direita e revela a folha; os projetos sobem em seguida.
           Só no desktop, onde ela cobre só a folha. No celular a intro é outra, sem capa (a tarja fica
-          sempre à mostra): a linha risca o pé da tarja e a folha sobe por cima — ver o topo do <Tarja>. Fixa e sem clique: depois de aberta fica fora da tela. Com movimento reduzido no sistema ela nem aparece.
+          sempre à mostra): a tarja preta abre sozinha e a folha sobe de baixo até pousar sob as redes
+          sociais (animate-faixa-rise na <TarjaSheet>). Fixa e sem clique: depois de aberta fica fora da tela. Com movimento reduzido no sistema ela nem aparece.
           Uma vez por sessão e pulável com clique/tecla/rolagem: `data-intro="off"` no <html>
           esconde a capa e tira o atraso do conteúdo — ver hooks/use-intro.ts. */}
       <div

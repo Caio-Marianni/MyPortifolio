@@ -87,7 +87,8 @@ const config: Config = {
         "faixa-draw": { from: { transform: "scaleY(0)" }, to: { transform: "scaleY(1)" } },
         "fade-out": { to: { opacity: "0" } },
         "faixa-open-x": { to: { transform: "translateX(101%)" } },
-        /* intro do celular: a folha sobe de baixo da tela até o lugar, por cima da tarja parada */
+        /* intro do celular: a tarja preta aparece sozinha e a folha sobe de baixo da tela até pousar
+           sob as redes sociais */
         "faixa-rise": { from: { transform: "translateY(45svh)" }, to: { transform: "none" } },
         /* Painel. `flash`: o item que você acabou de salvar ou receber acende em laranja e apaga.
            Só sombra: a de dentro tinge o item por cima do fundo, a de fora estende o tom 8px sem
@@ -96,8 +97,6 @@ const config: Config = {
           "0%, 35%": { boxShadow: "0 0 0 8px rgb(var(--accent) / 0.12), inset 0 0 0 100vmax rgb(var(--accent) / 0.12)" },
           "100%": { boxShadow: "0 0 0 8px transparent, inset 0 0 0 100vmax transparent" },
         },
-        /* a linha da intro do celular riscando da esquerda (faixa-line-x) */
-        "grow-x": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         /* a janela do painel (Modal) subindo de baixo ao abrir, e descendo ao fechar */
         "modal-in": {
           from: { opacity: "0", transform: "translateY(28px)" },
@@ -128,10 +127,9 @@ const config: Config = {
         /* tempos da intro: linha em 0–450ms, capa abre de 520ms a 1270ms, conteúdo sobe a partir de 950ms */
         "faixa-line": "faixa-draw 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 1000ms forwards",
         "faixa-open-x": "faixa-open-x 750ms cubic-bezier(0.7, 0, 0.2, 1) 520ms forwards",
-        /* celular: linha risca o pé da tarja em 0–450ms, a folha sobe de 450ms a 1150ms e a cobre;
-           a linha some por baixo dela. 45svh tira a folha (e a barra de contato presa nela) da tela. */
-        "faixa-line-x": "grow-x 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 900ms forwards",
-        "faixa-rise": "faixa-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 450ms both",
+        /* celular: 300ms só da tarja preta, e a folha sobe de 300ms a 1000ms. 45svh tira a folha (e a
+           barra de contato presa nela) da tela, já que ela pousa a ~80% da altura. */
+        "faixa-rise": "faixa-rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both",
         flash: "flash 1.8s ease-out",
         notice: "notice 7s ease-out forwards",
         "modal-in": "modal-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both",

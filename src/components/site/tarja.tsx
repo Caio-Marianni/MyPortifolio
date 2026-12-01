@@ -60,14 +60,11 @@ export function Tarja({
   backdrop,
   homeHref,
   noContact,
-  className = "",
   children,
 }: {
   backdrop?: ReactNode;
   homeHref?: string;
   noContact?: boolean;
-  /** no <aside>: a home a faz encher a tela do celular */
-  className?: string;
   children?: ReactNode;
 }) {
   const { language } = useLanguage();
@@ -81,7 +78,7 @@ export function Tarja({
        `default="none"`: sem isso ela animaria em qualquer transição da página. */
     <ViewTransition name="tarja" share="tarja" default="none">
       {/* max-lg:sticky: no celular a tarja fica presa no topo e só a folha (z-[15]) rola por cima dela */}
-      <aside className={`relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:sticky max-lg:top-0 max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)] ${className}`}>
+      <aside className="relative isolate z-10 flex shrink-0 flex-col gap-6 overflow-hidden bg-chrome px-5 py-6 text-chrome-ink max-lg:sticky max-lg:top-0 max-lg:pb-12 shadow-[0_10px_24px_rgba(0,0,0,0.25)] lg:sticky lg:top-0 lg:h-screen lg:w-[440px] lg:gap-7 lg:px-12 lg:py-10 lg:shadow-[12px_0_28px_rgba(0,0,0,0.22)]">
         <TarjaRelief backdrop={backdrop} />
 
         <div className="flex items-center justify-between text-meta">
