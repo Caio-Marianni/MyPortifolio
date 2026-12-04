@@ -80,8 +80,6 @@ const config: Config = {
         /* linha de lista do painel entrando ao trocar o filtro (rowIn, styles.ts): menos curso que o
            `rise`, que o painel é ferramenta e não vitrine */
         "row-in": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
-        /* o anel do placar enchendo de zero; o fim é o strokeDasharray do círculo (score-area.tsx) */
-        "ring-fill": { from: { strokeDasharray: "0 100" } },
         /* intro "faixa partida": a linha laranja risca a borda da tarja de cima
            para baixo e some; a capa preta sai para a direita (só no desktop) */
         "faixa-draw": { from: { transform: "scaleY(0)" }, to: { transform: "scaleY(1)" } },
@@ -123,7 +121,6 @@ const config: Config = {
         rise: "rise 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
         "fade-in": "fade-in 300ms ease-out both",
         "row-in": "row-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both",
-        "ring-fill": "ring-fill 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both",
         /* tempos da intro: linha em 0–450ms, capa abre de 520ms a 1270ms, conteúdo sobe a partir de 950ms */
         "faixa-line": "faixa-draw 450ms cubic-bezier(0.7, 0, 0.2, 1) both, fade-out 300ms linear 1000ms forwards",
         "faixa-open-x": "faixa-open-x 750ms cubic-bezier(0.7, 0, 0.2, 1) 520ms forwards",

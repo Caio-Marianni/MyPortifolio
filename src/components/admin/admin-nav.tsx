@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, SignOutIcon, SquaresFourIcon, StarIcon, TrophyIcon, UsersIcon } from "@phosphor-icons/react/ssr";
+import { ArrowSquareOutIcon, ChartBarIcon, FileTextIcon, SignOutIcon, SquaresFourIcon, StarIcon, UsersIcon } from "@phosphor-icons/react/ssr";
 import { LogoMark, RATING_FONT } from "@/components/ui/brand-marks";
 import { ON_CHROME_FOCUS } from "@/components/ui/styles";
 import { ThemeSwitch } from "@/components/ui/switches";
@@ -21,7 +21,6 @@ const LINKS = [
   { href: "/admin/clientes", label: "Clientes", icon: UsersIcon },
   { href: "/admin/documentos", label: "Documentos", icon: FileTextIcon },
   { href: "/admin/relatorios", label: "Relatórios", icon: ChartBarIcon },
-  { href: "/admin/placar", label: "Placar", icon: TrophyIcon },
 ];
 
 /* As ferramentas do portfólio, não do negócio de web: no desktop descem pro pé do trilho, junto
