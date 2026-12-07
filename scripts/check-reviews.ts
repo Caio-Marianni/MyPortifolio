@@ -40,18 +40,14 @@ assert.equal(formatMonth("2026-13", "pt"), "");
 
 // sem avaliação: nada de 0.0 na tela — as peças de marca recebem null e somem
 const vazio = summarize([]);
-assert.deepEqual(vazio.overall, { avg: 0, count: 0, happy: 0 });
+assert.deepEqual(vazio.overall, { avg: 0, count: 0 });
 assert.equal(ratingMark(vazio.overall), null);
 
 // média geral é de todas; a da trilha só das dela
 const summary = summarize([review(1, "web", 5), review(2, "web", 4), review(3, "thumbs", 3)]);
-assert.deepEqual(summary.overall, { avg: 4, count: 3, happy: 2 });
-assert.deepEqual(summary.web, { avg: 4.5, count: 2, happy: 2 });
-assert.deepEqual(summary.thumbs, { avg: 3, count: 1, happy: 0 });
-
-// cliente feliz é pessoa, não avaliação: a mesma pessoa duas vezes (caixa diferente) conta uma
-const repetido = summarize([review(1, "web", 5), { ...review(2, "thumbs", 4), name: " CLIENTE 1" }]);
-assert.equal(repetido.overall.happy, 1);
+assert.deepEqual(summary.overall, { avg: 4, count: 3 });
+assert.deepEqual(summary.web, { avg: 4.5, count: 2 });
+assert.deepEqual(summary.thumbs, { avg: 3, count: 1 });
 
 assert.deepEqual(ratingMark(summary.overall), { value: "4.0", stars: 4 });
 assert.deepEqual(ratingMark(summary.web), { value: "4.5", stars: 5 });

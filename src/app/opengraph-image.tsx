@@ -51,7 +51,7 @@ export default async function Image() {
   const [makaio, inter, portrait, summary] = await Promise.all([asset("makaio.ttf"), asset("inter-600.ttf"), asset("portrait.png"), getSummary()]);
   /* sem avaliação publicada (ou banco fora do ar no build), a linha da nota simplesmente não sai */
   const rating = ratingMark(summary.overall);
-  const happy = summary.overall.happy;
+  const reviewCount = summary.overall.count;
 
   return new ImageResponse(
     (
@@ -88,7 +88,7 @@ export default async function Image() {
                   {Array.from({ length: rating.stars }, (_, i) => (
                     <img key={i} src={STAR_ICON} width={26} height={26} alt="" style={{ marginRight: 4 }} />
                   ))}
-                  {happy > 0 && <span style={{ marginLeft: 16, color: "rgba(241,236,229,0.65)" }}>{`${happy} ${happy === 1 ? "cliente feliz" : "clientes felizes"}`}</span>}
+                  {reviewCount > 0 && <span style={{ marginLeft: 16, color: "rgba(241,236,229,0.65)" }}>{`${reviewCount} ${reviewCount === 1 ? "avaliação" : "avaliações"}`}</span>}
                 </div>
               )}
             </div>

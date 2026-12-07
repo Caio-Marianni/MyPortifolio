@@ -20,7 +20,7 @@ export function useRating(track?: Track) {
   return ratingMark(track ? summary[track] : summary.overall);
 }
 
-/** Quantos clientes deram 4 ou 5 — sai das avaliações publicadas, não de número escrito à mão. */
-export function useHappyClients(): number {
-  return useContext(ReviewsContext)?.overall.happy ?? 0;
+/** Total de avaliações publicadas — sai do banco, não de número escrito à mão. */
+export function useReviewCount(): number {
+  return useContext(ReviewsContext)?.overall.count ?? 0;
 }

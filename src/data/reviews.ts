@@ -72,9 +72,6 @@ export function formatMonth(month: string, language: Language): string {
 export interface TrackStats {
   avg: number;
   count: number;
-  /** clientes distintos (pelo nome) que deram 4 ou 5 — o "clientes felizes" do lobby. Por nome
-      porque o mesmo link aceita mais de uma avaliação, e duas da mesma pessoa são um cliente só. */
-  happy: number;
 }
 
 export type ReviewSummary = Record<"overall" | Track, TrackStats>;
@@ -82,7 +79,6 @@ export type ReviewSummary = Record<"overall" | Track, TrackStats>;
 const stats = (list: Review[]): TrackStats => ({
   count: list.length,
   avg: list.length ? list.reduce((sum, r) => sum + r.rating, 0) / list.length : 0,
-  happy: new Set(list.filter((r) => r.rating >= 4).map((r) => r.name.trim().toLowerCase())).size,
 });
 
 /* ponytail: média em JS em cima da lista que a página já busca, em vez de um segundo

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { UsersIcon } from "@phosphor-icons/react/ssr";
 import { BrandedMark, Score, Stars } from "@/components/ui/brand-marks";
 import { useLanguage } from "@/contexts/language-context";
-import { useHappyClients, useRating } from "@/contexts/reviews-context";
+import { useRating, useReviewCount } from "@/contexts/reviews-context";
 import { localePath } from "@/data/locale";
 import { usePlayOnce } from "@/hooks/use-play-once";
 import { useIntro } from "@/hooks/use-intro";
@@ -71,7 +71,7 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
   const { language } = useLanguage();
   const pt = language === "pt";
   const rating = useRating();
-  const happy = useHappyClients();
+  const reviewCount = useReviewCount();
   const whatsapp = useWhatsapp();
   useIntro();
   /* nota e estrelas contam uma vez só: trocar o idioma remonta a página */
@@ -104,10 +104,10 @@ export function HomePage({ reviews }: { reviews: Record<number, Review> }) {
                   <Score value={Number(rating.value)} still={!countRating} />
                 </strong>
                 <Stars count={rating.stars} shine reveal className="text-accent" />
-                {happy > 0 && (
+                {reviewCount > 0 && (
                   <span className="ml-1.5 inline-flex items-center gap-1.5 text-chrome-ink/70">
                     <UsersIcon className="h-[1.15em] w-[1.15em]" aria-hidden weight="bold" />
-                    {happy} {pt ? (happy === 1 ? "cliente feliz" : "clientes felizes") : happy === 1 ? "happy client" : "happy clients"}
+                    {reviewCount} {pt ? (reviewCount === 1 ? "avaliação" : "avaliações") : reviewCount === 1 ? "review" : "reviews"}
                   </span>
                 )}
               </Link>
